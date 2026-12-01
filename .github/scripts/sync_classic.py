@@ -30,18 +30,18 @@ cur_ids = {p[0] for p in rows}
 stale = [(eid, html.unescape(en)) for eid, en in existing if eid not in cur_ids and eid not in NEVER]   # kept, never silently removed
 def render(stamp):
     t = s
-    t = sub1(r'(id="s-repos"[^>]*>)[^<]*(<)', lambda m: m.group(1) + str(total) + m.group(2), t)
-    t = sub1(r'(id="s-live"[^>]*>)[^<]*(<)', lambda m: m.group(1) + str(live) + m.group(2), t)
-    t = sub1(r'<div class="stat-n"( data-static="1")? id="s-sync"[^>]*>[^<]*<', lambda m: '<div class="stat-n" id="s-sync" data-static="1">%s UTC<' % stamp, t)
+    t = sub1(r'<div class="stat-n"[^>]*id="s-repos"[^>]*>[^<]*<', lambda m: '<div class="stat-n" id="s-repos" data-autosync="1">%d<' % total, t)
+    t = sub1(r'<div class="stat-n"[^>]*id="s-live"[^>]*>[^<]*<', lambda m: '<div class="stat-n" id="s-live" data-autosync="1">%d<' % live, t)
+    t = sub1(r'<div class="stat-n"[^>]*id="s-sync"[^>]*>[^<]*<', lambda m: '<div class="stat-n" id="s-sync" data-static="1" data-autosync="1">%s UTC<' % stamp, t)
     items = ''.join('<a href="https://avidaa1.github.io/%s/">%s</a>' % (html.escape(p[0], True), html.escape(p[1])) for p in rows)
     items += ''.join('<a href="https://avidaa1.github.io/%s/" data-off="1">%s</a>' % (html.escape(eid, True), html.escape(en)) for eid, en in stale)
-    block = '<!--classic-sync:list--><details class="sync-list" id="sync-list"><summary>ALL PROJECTS</summary><div class="sync-meta" id="sync-meta">%d projects &middot; %d live &middot; synced %s UTC</div><div class="sync-items">%s</div></details><!--/classic-sync:list-->' % (total, live, stamp, items)
+    block = '<!--classic-sync:list--><details class="sync-list" id="sync-list"><summary data-autosync="1">ALL PROJECTS (%d) &middot; synced %s UTC</summary><div class="sync-items">%s</div></details><!--/classic-sync:list-->' % (total, stamp, items)
     t = sub1(r'<!--classic-sync:list-->.*?<!--/classic-sync:list-->', block, t, re.S)
-    t = sub1(r'<!--classic-sync:foot-->.*?<!--/classic-sync:foot-->', '<!--classic-sync:foot--><footer id="classic-foot">Last updated %s UTC</footer><!--/classic-sync:foot-->' % stamp, t, re.S)
+    t = sub1(r'<!--classic-sync:foot-->.*?<!--/classic-sync:foot-->', '<!--classic-sync:foot--><footer id="classic-foot" data-autosync="1">Last updated %s UTC</footer><!--/classic-sync:foot-->' % stamp, t, re.S)
     t = re.sub(r'\b\d+ live projects', '%d live projects' % total, t)
-    if '.sync-meta{' not in t: t = t.replace('.sync-items{', '.sync-meta{text-align:center;font-size:11px;letter-spacing:2px;color:#a9bdd3;padding:4px 8px 10px}\n.sync-items a[data-off]{opacity:.7}\n.sync-items{', 1)
+    if '.sync-items a[data-off]{' not in t: t = t.replace('.sync-items{', '.sync-items a[data-off]{opacity:.7}\n.sync-items{', 1)
     return t
-m = re.search(r'id="s-sync" data-static="1">(\d{4}-\d\d-\d\d \d\d:\d\d) UTC<', s)
+m = re.search(r'id="s-sync"[^>]*>(\d{4}-\d\d-\d\d \d\d:\d\d) UTC<', s)
 old = m.group(1) if m else '0000-00-00 00:00'
 if render(old) == s: print('unchanged: %d projects, %d live, stamp %s' % (total, live, old)); sys.exit(0)
 stamp = a.now or time.strftime('%Y-%m-%d %H:%M', time.gmtime())
