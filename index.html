@@ -1514,7 +1514,7 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
 addEventListener('resize',sched);})();</script><script id="av-shell-20261124">/* AVIDAA shell: shared header (or floating pill) + footer with the "Last updated" stamp. No outside calls, no tracking.
    Template tokens are replaced when a page is built: AVIDAA Constellation --av-knowledge Knowledge 2026-11-25 03:53 */
 (function(){
-  var NAME='AVIDAA Constellation',SECTOR='--av-knowledge',STAMP='2026-12-01 02:20',HOME='https://avidaa1.github.io/';
+  var NAME='AVIDAA Constellation',SECTOR='--av-knowledge',STAMP='2026-12-01 02:52',HOME='https://avidaa1.github.io/';
   var ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function build(){
     if(!document.body||document.querySelector('.av-footer'))return;
@@ -2640,6 +2640,13 @@ body.explore2d .star:focus .core,body.explore2d .star.xfocus .core{transform:sca
 @media(max-width:700px),(max-height:520px){#xhint{max-width:60vw;font-size:.68rem}#xtoast{max-width:60vw}}
 body.xp-open #av-ask-btn,body.xp-open #xtouch{visibility:hidden}
 body.explore #av-ask-btn{visibility:hidden}
+/* Invert Y switch */
+#xinv{position:fixed;z-index:21;right:12px;top:calc(var(--top) + var(--qh) + 8px);min-height:44px;padding:0 14px;border-radius:9px;border:1px solid rgba(160,190,255,.4);background:rgba(6,9,28,.85);color:#EEF2FF;font:400 .8rem var(--nbf,system-ui,sans-serif);letter-spacing:.08em;cursor:pointer}
+#xinv[hidden]{display:none}
+#xinv[aria-pressed="true"]{border-color:#9ED0FF;background:rgba(40,70,140,.55)}
+#xinv:hover,#xinv:focus-visible{background:rgba(40,60,120,.7)}
+body.xp-open #xinv{visibility:hidden}
+body.explore #xhint{max-width:min(62vw,calc(100vw - 170px))}
 </style>
 <script id="xp-explore-20261201">/* AVIDAA home, Explore mode (20261201). Additive. Own code only: a small canvas perspective renderer, no WebGL needed, no library, no CDN, no outside host, no tracking.
    IO's avatar (green hoodie with the hood up, blue denim jeans, navy running shoes) flies through the 3D neural brain with a follow camera.
@@ -2687,6 +2694,8 @@ body.explore #av-ask-btn{visibility:hidden}
   var av = { x: 0, y: 0, z: 760, vx: 0, vy: 0, vz: 0, h: 0, lean: 0, tilt: 0 };
   var cam = { yaw: 0, pitch: -0.2, dist: 250, x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: -1, rx: 1, ry: 0, rz: 0, ux: 0, uy: 1, uz: 0 };
   var trail = [], trailT = 0, focus = null, selected = null, auto = null, pin = null, ts = 1, dirty = true, quality = 2, qlog = [], noFallback = false;
+  var IKEY = 'avidaa-explore-invy-v1', invertY = true; try { var iv = localStorage.getItem(IKEY); if (iv === '0') invertY = false; else if (iv === '1') invertY = true; } catch (e) {}
+  function lookSign() { return invertY ? -1 : 1; }
   var keys = {}, padPrev = {}, padOn = false, pads = 0, fpsAcc = [], slowWin = 0, fastWin = 0, perf = [], rperf = [];
   var vp = { x0: 0, y0: 0, x1: 0, y1: 0, cx: 0, cy: 0, fl: 600 };
   var pulses = [], stats3 = { youSent: 0, youBack: 0 };
@@ -2886,7 +2895,7 @@ body.explore #av-ask-btn{visibility:hidden}
     var lx = dz(ax[0] || 0), ly = dz(ax[1] || 0), rx = dz(ax[2] || 0), ry = dz(ax[3] || 0);
     I.mx += lx; I.mz += -ly; I.lx += rx; I.ly += ry; I.my += v(7) - v(6); if (b(5)) I.boost = 1; if (b(4)) I.brake = 1;
     edge('x', b(0), function () { actSelect(); }); edge('o', b(1), function () { actBack(); }); edge('sq', b(2), function () { toList(); }); edge('tri', b(3), function () { actSearch(); });
-    edge('opt', b(9), function () { exit(); }); edge('tp', b(17), function () { vidaTouch(); });
+    edge('opt', b(9), function () { exit(); }); edge('tp', b(17), function () { vidaTouch(); }); edge('r3', b(11), function () { setInvert(!invertY); }); edge('share', b(8), function () { setInvert(!invertY); });
     edge('du', b(12), function () { hopDir(0, -1); }); edge('dd', b(13), function () { hopDir(0, 1); }); edge('dl', b(14), function () { hopDir(-1, 0); }); edge('dr', b(15), function () { hopDir(1, 0); });
     return p;
   }
@@ -2901,6 +2910,7 @@ body.explore #av-ask-btn{visibility:hidden}
     if (typing()) return;
     var c = e.code, k = e.key;
     if (/^(KeyW|KeyA|KeyS|KeyD|KeyQ|KeyE|Space|KeyC|ShiftLeft|ShiftRight|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(c)) { if (mode === '3d' || /^(KeyW|KeyA|KeyS|KeyD|Arrow)/.test(c)) e.preventDefault(); keys[c] = 1; dirty = true; }
+    if ((k === 'i' || k === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && mode === '3d') { e.preventDefault(); setInvert(!invertY); return; }
     if (k === 'h' || k === 'H') { e.preventDefault(); exit(); return; }
     if (k === 'Escape') { e.preventDefault(); actBack(); return; }
     if (k === 'Enter') { e.preventDefault(); actSelect(true); return; }
@@ -2916,7 +2926,7 @@ body.explore #av-ask-btn{visibility:hidden}
 
   /* pointer: drag to look, left half stick (touch), tap selects, two fingers pinch */
   var ptrs = {}, down = null;
-  function lookBy(dx, dy) { cam.yaw += dx * 0.005; cam.pitch = clamp(cam.pitch + dy * 0.004, -1.2, 1.2); dirty = true; }
+  function lookBy(dx, dy) { cam.yaw += dx * 0.005; cam.pitch = clamp(cam.pitch + lookSign() * dy * 0.004, -1.2, 1.2); dirty = true; }
   cv.addEventListener('pointerdown', function (e) {
     if (mode !== '3d') return; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), type: e.pointerType, moved: 0 };
@@ -3017,10 +3027,15 @@ body.explore #av-ask-btn{visibility:hidden}
   var hint = doc.createElement('div'); hint.id = 'xhint'; hint.hidden = true; body.appendChild(hint);
   var tbox = doc.createElement('div'); tbox.id = 'xtouch'; tbox.hidden = true; tbox.innerHTML = '<button type="button" id="xtu" aria-label="Fly up">&#9650;</button><button type="button" id="xtd" aria-label="Fly down">&#9660;</button>'; body.appendChild(tbox);
   ['xtu', 'xtd'].forEach(function (id) { var b = $(id); b.addEventListener('pointerdown', function (e) { e.preventDefault(); touch[id === 'xtu' ? 'up' : 'down'] = 1; dirty = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { b.addEventListener(t, function () { touch[id === 'xtu' ? 'up' : 'down'] = 0; }); }); });
+  var inv = doc.createElement('button'); inv.type = 'button'; inv.id = 'xinv'; inv.hidden = true; inv.setAttribute('aria-pressed', 'true'); inv.title = 'Invert vertical look (I)'; body.appendChild(inv);
+  function invLabel() { inv.textContent = 'Invert Y: ' + (invertY ? 'on' : 'off'); inv.setAttribute('aria-pressed', invertY ? 'true' : 'false'); }
+  function setInvert(v) { invertY = !!v; try { localStorage.setItem(IKEY, invertY ? '1' : '0'); } catch (e) {} invLabel(); announce('Invert Y ' + (invertY ? 'on' : 'off')); }
+  invLabel(); inv.addEventListener('click', function () { setInvert(!invertY); });
   var toast = doc.createElement('div'); toast.id = 'xtoast'; toast.hidden = true; toast.setAttribute('role', 'status'); body.appendChild(toast);
   function syncHint() {
-    if (mode === 'off') { hint.hidden = true; tbox.hidden = true; return; }
-    var t = padOn ? 'L stick move · R stick look · L2 down · R2 up · R1 boost · L1 brake · D-pad next neuron · X select · O back · △ search · □ list · Options home' : coarse ? 'Left side: move · right side: look · pinch: zoom · tap a neuron' : 'WASD move · drag look · Shift boost · Q down · E up / select · Tab next · H home';
+    if (mode === 'off') { hint.hidden = true; tbox.hidden = true; inv.hidden = true; return; }
+    inv.hidden = mode !== '3d';
+    var t = padOn ? 'L stick move · R stick look · L2 down · R2 up · R1 boost · L1 brake · D-pad next neuron · R3 invert Y · X select · O back · △ search · □ list · Options home' : coarse ? 'Left side: move · right side: look · pinch: zoom · tap a neuron' : 'WASD move · drag look · Shift boost · Q down · E up / select · Tab next · I invert Y · H home';
     hint.textContent = t; hint.className = padOn ? 'pad' : ''; hint.hidden = false; tbox.hidden = !(coarse && mode === '3d');
   }
   addEventListener('gamepadconnected', function () { pads++; padOn = true; syncHint(); }); addEventListener('gamepaddisconnected', function () { pads = Math.max(0, pads - 1); });
@@ -3034,7 +3049,7 @@ body.explore #av-ask-btn{visibility:hidden}
     if (needRs) { needRs = false; resize(); measureVp(); }
     I.mx = I.my = I.mz = I.lx = I.ly = 0; I.boost = I.brake = 0;
     var p = pollPad(now); readKeys(); I.mx += touch.dx; I.mz += -touch.dy; I.my += touch.up - touch.down; if (touch.dx * touch.dx + touch.dy * touch.dy > 0.85) I.boost = 1;
-    if (I.lx || I.ly) { cam.yaw += I.lx * 2.4 * dt; cam.pitch = clamp(cam.pitch + I.ly * 1.8 * dt, -1.2, 1.2); }
+    if (I.lx || I.ly) { cam.yaw += I.lx * 2.4 * dt; cam.pitch = clamp(cam.pitch + lookSign() * I.ly * 1.8 * dt, -1.2, 1.2); }
     var mag = Math.hypot(I.mx, I.my, I.mz), manual = mag > 0.2;
     if (manual) { auto = null; pin = null; }
     var sy = Math.sin(cam.yaw), cyw = Math.cos(cam.yaw), cp = Math.cos(cam.pitch), spp = Math.sin(cam.pitch);
@@ -3135,7 +3150,7 @@ body.explore #av-ask-btn{visibility:hidden}
   }
 
   window.__xp = {
-    enter: enter, exit: exit, mode: function () { return mode; }, state: function () { return { mode: mode, focus: focus, selected: selected, av: { x: av.x, y: av.y, z: av.z, vx: av.vx, vy: av.vy, vz: av.vz, h: av.h }, quality: quality, cam: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }, padOn: padOn, you: stats3, autopilot: !!auto }; },
+    enter: enter, exit: exit, mode: function () { return mode; }, invertY: function () { return invertY; }, setInvertY: setInvert, state: function () { return { invertY: invertY, mode: mode, focus: focus, selected: selected, av: { x: av.x, y: av.y, z: av.z, vx: av.vx, vy: av.vy, vz: av.vz, h: av.h }, quality: quality, cam: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }, padOn: padOn, you: stats3, autopilot: !!auto }; },
     perf: function () { function st(a) { var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length; return n ? { n: n, avg: s.reduce(function (t, x) { return t + x; }, 0) / n, p95: s[Math.floor(n * 0.95)], max: s[n - 1] } : { n: 0 }; } return { js: st(perf), raf: st(rperf), qlog: qlog, quality: quality }; },
     labelRects: function () { return labRects.slice(); }, counters: function () { return { draws: draws, frames: frames }; }, resetPerf: function () { perf.length = 0; rperf.length = 0; qlog.length = 0; },
     setTimeScale: function (v) { ts = v; }, flyTo: flyTo, focusId: function () { return focus; }, select: function () { actSelect(); }, hop: hopDir, cycle: cycle, nodesInfo: function () { return nodes.map(function (n) { return { id: n.id, x: n.w3.x, y: n.w3.y, z: n.w3.z, r: n.w3.r, sx: n.w3.sx, sy: n.w3.sy, sz: n.w3.sz }; }); },
