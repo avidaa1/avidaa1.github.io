@@ -940,7 +940,7 @@ function place(t,dt){
   var zu=Math.min(1,Z.s-1),zcx=W/2,zcy=(TOP+H)/2;
   nodesAll.forEach(function(n){
     if(settling){n.bx+=(n.tx-n.bx)*k;n.by+=(n.ty-n.by)*k;if(Math.abs(n.tx-n.bx)>0.4||Math.abs(n.ty-n.by)>0.4)moving=true;else{n.bx=n.tx;n.by=n.ty;}}
-    var ph=n.id.length*1.7,dx=(reduced||n.type==='core')?0:Math.sin(t*0.00035+ph)*(n.type==='hub'?3:7),dy=(reduced||n.type==='core')?0:Math.cos(t*0.00028+ph*1.3)*(n.type==='hub'?3:6);
+    var ph=n.id.length*1.7,dx=(reduced||n.type==='core')?0:Math.sin(t*0.00035+ph)*(n.type==='hub'?3:7)*(innerWidth<900?0.25:1),dy=(reduced||n.type==='core')?0:Math.cos(t*0.00028+ph*1.3)*(n.type==='hub'?3:6)*(innerWidth<900?0.25:1);
     n.x=n.bx+dx;n.y=n.by+dy;
     if(Z.s!==1){n.x=Z.fx+(n.x-Z.fx)*Z.s+(zcx-Z.fx)*zu;n.y=Z.fy+(n.y-Z.fy)*Z.s+(zcy-Z.fy)*zu;}
     n.el.style.transform='translate('+n.x.toFixed(1)+'px,'+n.y.toFixed(1)+'px)';
@@ -951,6 +951,7 @@ function place(t,dt){
 
 /* ---------- drawing: halos, weighted links, travelling light pulses ---------- */
 function draw(t){
+  if(document.body.classList.contains('explore'))return;
   sx.clearRect(0,0,W,H);
   if(!lowDetail)SECTORS.forEach(function(s){var sc=SEC[s[0]],hx=sc.hub.x,hy=sc.hub.y,g=sx.createRadialGradient(hx,hy,0,hx,hy,sc.R*1.7);g.addColorStop(0,hexA(s[2],.15));g.addColorStop(1,hexA(s[2],0));sx.fillStyle=g;sx.fillRect(hx-sc.R*1.8,hy-sc.R*1.8,sc.R*3.6,sc.R*3.6);});
   var act=sel||hover;
@@ -1469,6 +1470,7 @@ window.__brain={nodes:nodesAll,edges:edges,hubs:hubs,core:core,order:order,fire:
     root.style.setProperty('--qh', topH + 'px'); root.style.setProperty('--qd', dock ? h + 'px' : '0px'); window.__qpTop = topH;
     if (key !== lastMode || force) { lastMode = key; if (window.__brain && !listMode && !body.classList.contains('cards') && !body.classList.contains('panel-side') && !body.classList.contains('panel-sheet')) { try { window.__brain.layout(true); } catch (e) {} } }
   }
+  window.__qpData = D;
   if (window.ResizeObserver) { try { new ResizeObserver(function () { measure(false); }).observe(qp); } catch (e) {} }
   addEventListener('resize', function () { setTimeout(function () { measure(false); }, 50); });
 
@@ -1511,7 +1513,7 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
 addEventListener('resize',sched);})();</script><script id="av-shell-20261124">/* AVIDAA shell: shared header (or floating pill) + footer with the "Last updated" stamp. No outside calls, no tracking.
    Template tokens are replaced when a page is built: AVIDAA Constellation --av-knowledge Knowledge 2026-11-25 03:53 */
 (function(){
-  var NAME='AVIDAA Constellation',SECTOR='--av-knowledge',STAMP='2026-12-01 00:50',HOME='https://avidaa1.github.io/';
+  var NAME='AVIDAA Constellation',SECTOR='--av-knowledge',STAMP='2026-12-01 02:13',HOME='https://avidaa1.github.io/';
   var ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function build(){
     if(!document.body||document.querySelector('.av-footer'))return;
@@ -1938,6 +1940,7 @@ addEventListener('resize',sched);})();</script><script id="av-shell-20261124">/*
   }
   function tabs(dir) { var t = [].slice.call(document.querySelectorAll('[role=tab],.tab,.tab-btn,.nav-btn,button.tab')).filter(vis); if (!t.length) return; var i = t.indexOf(active() || cur); if (i < 0) { var sel = t.filter(function (x) { return x.classList.contains('active') || x.getAttribute('aria-selected') === 'true'; })[0]; i = sel ? t.indexOf(sel) : 0; } i = (i + dir + t.length) % t.length; setFocus(t[i]); t[i].click(); }
   function tick() {
+    if (document.body.classList.contains('explore') || document.body.classList.contains('explore2d')) return;
     var g; try { g = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { g = []; }
     var now = performance.now();
     for (var i = 0; i < g.length; i++) {
@@ -2506,7 +2509,7 @@ body.nb-on .slabel{z-index:4}
   var needRs = true; addEventListener('resize', function () { needRs = true; }); try { addEventListener('orientationchange', function () { needRs = true; }); } catch (e) {}
   var fcount = 0, lastTS = '', lastTF = '', lastO = '';
   function frame(t) {
-    if (doc.hidden || body.classList.contains('cards') || body.classList.contains('listmode')) return;
+    if (doc.hidden || body.classList.contains('cards') || body.classList.contains('listmode') || body.classList.contains('explore')) return;
     var t0 = performance.now(), now = t0, i, n, e;
     pmk = t0; if (needRs) { needRs = false; resize(); } PR('res');
     var sig = 0; B.hubs.forEach(function (h) { sig += Math.round(h.tx) * 3 + Math.round(h.ty) * 5; }); sig += W * 7 + H * 13;
@@ -2574,7 +2577,7 @@ body.nb-on .slabel{z-index:4}
   }
 
   window.__nb = {
-    frame: frame, deliver: deliver, log: logRead, send: push, sendFrom: sendFrom, events: events, byEdge: function () { return byEdge; },
+    bump: function (a, b) { S.sent += a; S.recv += b; saveS(); logRead(); }, frame: frame, deliver: deliver, log: logRead, send: push, sendFrom: sendFrom, events: events, byEdge: function () { return byEdge; },
     stats: function () { return { sent: S.sent, recv: S.recv, ret: S.ret }; }, strongest: strongestPath,
     perf: function () { var a = perf.slice().sort(function (x, y) { return x - y; }), n = a.length; return n ? { n: n, avg: a.reduce(function (s, x) { return s + x; }, 0) / n, p95: a[Math.floor(n * 0.95)], max: a[n - 1] } : { n: 0 }; },
     frames: function () { return fcount; }, resetPerf: function () { perf.length = 0; PROF = {}; }, prof: function () { return PROF; }
@@ -2593,6 +2596,550 @@ body.nb-on .slabel{z-index:4}
   }
   if (window.ResizeObserver) { try { new ResizeObserver(fit).observe(top); } catch (e) {} }
   addEventListener('resize', fit); fit();
+})();
+</script>
+<style id="xp-style-20261201">/* home Explore 20261201: third-person flight through the 3D neural brain. Additive. */
+#xp{position:fixed;left:0;top:0;width:100%;height:100%;z-index:3;display:none;touch-action:none;outline:none}
+body.explore #xp{display:block}
+body.explore #mapview,body.explore #nb,body.explore #nbs,body.explore #nbf,body.explore #sky,body.explore #rain,body.explore #dn-far,body.explore #dn-near,body.explore #dn-silk,body.explore #cardview,body.explore #listview{display:none!important}
+body.explore .bgglow{opacity:.4}
+.xsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qseg-b.qexp{min-width:104px;font-weight:600;background:linear-gradient(135deg,rgba(70,120,255,.32),rgba(150,90,255,.32))}
+.qseg-b.qexp .qexp-t{display:inline!important}
+body.nb-on .qseg-b.qexp[aria-pressed="true"],body.nb-on .qseg-b.qexp[aria-pressed="true"]:hover{background:linear-gradient(135deg,rgba(70,150,255,.6),rgba(160,100,255,.6));color:#fff}
+#xpanel{position:fixed;z-index:38;display:none;color:#EEF2FF;background:rgba(6,9,28,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(160,190,255,.3);border-left:3px solid var(--c,#5BC0FF);font-family:var(--nbf,system-ui,sans-serif);overflow:auto}
+#xpanel.show{display:block}
+#xpanel.side{right:12px;top:calc(var(--top) + var(--qh) + 8px);bottom:44px;width:min(360px,32vw);border-radius:16px;padding:14px 14px 18px}
+#xpanel.sheet{left:8px;right:8px;bottom:calc(var(--qd) + 40px);max-height:44vh;border-radius:16px 16px 12px 12px;padding:12px 14px 16px}
+#xclose{position:absolute;right:8px;top:6px;width:44px;height:44px;border:0;background:none;color:#EEF2FF;font-size:1.8rem;cursor:pointer}
+#xpanel .xopen{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;margin:0 44px 10px 0;padding:0 20px;border-radius:12px;border:1px solid var(--c,#5BC0FF);background:rgba(255,255,255,.08);color:#fff;font:500 1.05rem var(--nbf,system-ui,sans-serif);letter-spacing:.06em;text-decoration:none}
+#xpanel .xopen:hover,#xpanel .xopen:focus-visible{background:color-mix(in srgb,var(--c,#5BC0FF) 28%,rgba(6,9,28,.9));box-shadow:0 0 22px 0 var(--c,#5BC0FF)}
+#xpanel h2{margin:4px 0 6px;font:400 1.35rem var(--nbf,system-ui,sans-serif);letter-spacing:.06em}
+#xpanel .xd{margin:0 0 8px;font:300 .95rem/1.4 var(--nbf,system-ui,sans-serif);letter-spacing:.03em;color:#D6DBF5}
+#xpanel .xm{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#xpanel .xm span{padding:3px 9px;border:1px solid rgba(160,190,255,.35);border-radius:8px;font:400 .78rem var(--nbf,system-ui,sans-serif);letter-spacing:.08em;color:#E8ECFF}
+#xpanel .xcap{font:400 .7rem var(--nbf,system-ui,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:#9ED0FF;margin:4px 0 6px}
+#xpanel .xlinks{display:flex;flex-wrap:wrap;gap:6px}
+#xpanel .xlinks button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:rgba(10,15,40,.7);color:#EEF2FF;font:300 .85rem var(--nbf,system-ui,sans-serif);letter-spacing:.06em;cursor:pointer}
+#xpanel .xlinks button:hover,#xpanel .xlinks button:focus-visible{background:rgba(40,60,120,.6)}
+#xpanel .xu{margin:10px 0 0;font:300 .82rem var(--nbf,system-ui,sans-serif);letter-spacing:.06em;color:#C9CFF2}
+#xpanel .xk{margin:8px 0 0;font:300 .78rem/1.35 var(--nbf,system-ui,sans-serif);color:#B9C0E6}
+body.xp-open #vida,body.xp-open #brainbox{opacity:0;pointer-events:none}
+#xhint{position:fixed;z-index:20;left:12px;top:calc(var(--top) + var(--qh) + 8px);max-width:62vw;padding:6px 10px;border-radius:8px;background:rgba(6,9,28,.78);border:1px solid rgba(160,190,255,.25);color:#D6DBF5;font:300 .74rem/1.4 var(--nbf,system-ui,sans-serif);letter-spacing:.05em;pointer-events:none}
+#xhint[hidden],#xtouch[hidden],#xtoast[hidden],#xcur[hidden]{display:none}
+#xtoast{position:fixed;z-index:20;left:12px;top:calc(var(--top) + var(--qh) + 70px);max-width:62vw;padding:6px 10px;border-radius:8px;background:rgba(6,9,28,.9);border:1px solid rgba(255,220,120,.4);color:#FFE9A8;font:300 .8rem/1.4 var(--nbf,system-ui,sans-serif);letter-spacing:.04em}
+#xtouch{position:fixed;z-index:20;right:10px;top:46%;display:flex;flex-direction:column;gap:10px}
+#xtouch button{width:52px;height:52px;border-radius:12px;border:1px solid rgba(160,190,255,.4);background:rgba(10,15,40,.7);color:#EEF2FF;font-size:1.2rem}
+#xcur{position:fixed;left:0;top:0;z-index:50;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #9ED0FF;border-radius:50%;box-shadow:0 0 14px 2px rgba(158,208,255,.55);pointer-events:none}
+#xcur::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff}
+body.explore2d .star{width:52px!important;height:52px!important;margin:-26px 0 0 -26px!important}
+body.explore2d .star:focus .lab,body.explore2d .star.xfocus .lab{opacity:1}
+body.explore2d .star .lab{font-size:1rem}
+body.explore2d .star:focus .core,body.explore2d .star.xfocus .core{transform:scale(2.2)}
+@media(max-width:700px),(max-height:520px){#xhint{max-width:60vw;font-size:.68rem}#xtoast{max-width:60vw}}
+body.xp-open #av-ask-btn,body.xp-open #xtouch{visibility:hidden}
+body.explore #av-ask-btn{visibility:hidden}
+</style>
+<script id="xp-explore-20261201">/* AVIDAA home, Explore mode (20261201). Additive. Own code only: a small canvas perspective renderer, no WebGL needed, no library, no CDN, no outside host, no tracking.
+   IO's avatar (green hoodie with the hood up, blue denim jeans, navy running shoes) flies through the 3D neural brain with a follow camera.
+   The offline signal bot (nb layer) keeps sending and receiving impulses along the links you travel; Hebbian learning stays on this device. */
+(function () {
+  'use strict';
+  var B = window.__brain, NB = window.__nb; if (!B || !NB || !B.nodes || !B.edges) return;
+  var doc = document, body = doc.body;
+  function $(id) { return doc.getElementById(id); }
+  var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var nodes = B.nodes, edges = B.edges, N = B.N;
+  function hs(s) { var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0) / 4294967296; }
+  function rng(seed) { var a = Math.floor(seed * 4294967296) >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  var mode = 'off', raf = 0, lastT = 0, lastRaf = 0, W = 0, H = 0, dpr = 1, built = false, forced2d = /[?&]explore=2d\b/.test(location.search);
+  var cv = doc.createElement('canvas'); cv.id = 'xp'; cv.setAttribute('aria-hidden', 'true'); cv.style.touchAction = 'none'; body.appendChild(cv);
+  var cx = cv.getContext('2d');
+  var recs = {}; try { (window.__qpData && window.__qpData.pages || []).forEach(function (p) { recs[p[0]] = p; }); } catch (e) {}
+
+  /* ---------- the 3D world: neurons keep their map neighbours, gain depth ---------- */
+  var RAD = { page: 8, hub: 13, core: 17 }, edgeList = [], dust = [], emap = {};
+  function buildWorld() {
+    var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    nodes.forEach(function (n) { mnx = Math.min(mnx, n.tx); mxx = Math.max(mxx, n.tx); mny = Math.min(mny, n.ty); mxy = Math.max(mxy, n.ty); });
+    nodes.forEach(function (n) {
+      var r = rng(hs(n.id + '#w')), zc = n.type === 'core' ? 0 : (hs((n.sector || '') + '#z') - 0.5) * 360;
+      n.w3 = { x: ((n.tx - mnx) / (mxx - mnx || 1) - 0.5) * 1400, y: -((n.ty - mny) / (mxy - mny || 1) - 0.5) * 820, z: n.type === 'core' ? 0 : n.type === 'hub' ? zc : zc + (r() - 0.5) * 250, r: RAD[n.type] || 8, sx: 0, sy: 0, sz: 0, ss: 0, fl: 0 };
+    });
+    edgeList = edges.map(function (e) {
+      var a = e.a.w3, b = e.b.w3, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dy, dz) || 1, r = rng(hs(e.key + '#x'));
+      var px = -dz, py = 0, pz = dx, pl = Math.hypot(px, pz) || 1; px /= pl; pz /= pl;
+      var qx = dy * pz - dz * py, qy = dz * px - dx * pz, qz = dx * py - dy * px, ql = Math.hypot(qx, qy, qz) || 1; qx /= ql; qy /= ql; qz /= ql;
+      var k1 = (r() - 0.5) * 0.4, k2 = (r() - 0.5) * 0.4, k3 = (r() - 0.5) * 0.4, k4 = (r() - 0.5) * 0.4;
+      var c1 = [a.x + dx * 0.33 + (px * k1 + qx * k3) * L, a.y + dy * 0.33 + (py * k1 + qy * k3) * L, a.z + dz * 0.33 + (pz * k1 + qz * k3) * L];
+      var c2 = [a.x + dx * 0.66 + (px * k2 + qx * k4) * L, a.y + dy * 0.66 + (py * k2 + qy * k4) * L, a.z + dz * 0.66 + (pz * k2 + qz * k4) * L];
+      var pts = [], NSP = 10; for (var i = 0; i <= NSP; i++) { var u = i / NSP, v = 1 - u, w0 = v * v * v, w1 = 3 * v * v * u, w2 = 3 * v * u * u, w3 = u * u * u; pts.push([w0 * a.x + w1 * c1[0] + w2 * c2[0] + w3 * b.x, w0 * a.y + w1 * c1[1] + w2 * c2[1] + w3 * b.y, w0 * a.z + w1 * c1[2] + w2 * c2[2] + w3 * b.z]); }
+      var o = { e: e, pts: pts, L: L, sp: [] }; for (i = 0; i <= NSP; i++) o.sp.push([0, 0, 0]); emap[e.key] = o; return o;
+    });
+    var r2 = rng(0.31337); dust = []; for (var i = 0; i < 260; i++) dust.push([(r2() - 0.5) * 1900, (r2() - 0.5) * 1200, (r2() - 0.5) * 1300, r2()]);
+    built = true;
+  }
+
+  /* ---------- state ---------- */
+  var av = { x: 0, y: 0, z: 760, vx: 0, vy: 0, vz: 0, h: 0, lean: 0, tilt: 0 };
+  var cam = { yaw: 0, pitch: -0.2, dist: 250, x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: -1, rx: 1, ry: 0, rz: 0, ux: 0, uy: 1, uz: 0 };
+  var trail = [], trailT = 0, focus = null, selected = null, auto = null, pin = null, ts = 1, dirty = true, quality = 2, qlog = [], noFallback = false;
+  var keys = {}, padPrev = {}, padOn = false, pads = 0, fpsAcc = [], slowWin = 0, fastWin = 0, perf = [], rperf = [];
+  var vp = { x0: 0, y0: 0, x1: 0, y1: 0, cx: 0, cy: 0, fl: 600 };
+  var pulses = [], stats3 = { youSent: 0, youBack: 0 };
+  var touch = { stick: null, look: null, pinch: null, dx: 0, dy: 0, up: 0, down: 0 };
+
+  /* ---------- viewport: the panel never covers the flying area ---------- */
+  function sheetMode() { return innerWidth < 700 || innerHeight > innerWidth; }
+  function measureVp() {
+    var topB = (window.__topH || 64) + (window.__qpTop || 0), bot = 0, l = 0, r = 0, p = $('xpanel');
+    if (innerWidth < 700) { var e1 = $('vida'), e2 = $('brainbox'), qpE = $('qp'), m = H; [e1, e2].forEach(function (e) { if (e) { var q = e.getBoundingClientRect(); if (q.height) m = Math.min(m, q.top); } }); if (qpE && (window.__qpTop || 0) === 0) { var q2 = qpE.getBoundingClientRect(); if (q2.height) m = Math.min(m, q2.top); } bot = Math.max(0, H - m); }
+    if (p && !p.hidden) { var pr = p.getBoundingClientRect(); if (p.classList.contains('side')) r = Math.max(0, W - pr.left); else bot = Math.max(bot, H - pr.top); }
+    vp.x0 = l; vp.x1 = W - r; vp.y0 = topB; vp.y1 = H - bot; if (vp.y1 < vp.y0 + 120) vp.y1 = vp.y0 + 120;
+    vp.cx = (vp.x0 + vp.x1) / 2; vp.cy = (vp.y0 + vp.y1) / 2; vp.fl = Math.min(vp.x1 - vp.x0, (vp.y1 - vp.y0) * 1.5) * 1.0;
+  }
+  function resize() {
+    var sc = quality === 0 ? 0.75 : 1, d = Math.min(window.devicePixelRatio || 1, quality === 2 ? 1.5 : 1) * sc, w = innerWidth, h = innerHeight;
+    if (w === W && h === H && d === dpr) return; W = w; H = h; dpr = d; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); dirty = true;
+  }
+  var needRs = true; addEventListener('resize', function () { needRs = true; dirty = true; });
+
+  /* ---------- camera ---------- */
+  function camUpdate(dt, snap) {
+    var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    var fx = sy * cp, fy = sp, fz = -cy * cp;
+    var tx = av.x, ty = av.y + 10, tz = av.z, dx = tx - fx * cam.dist, dy = ty - fy * cam.dist + 6, dz = tz - fz * cam.dist;
+    var k = (snap || reduced) ? 1 : 1 - Math.exp(-dt * 7);
+    cam.x += (dx - cam.x) * k; cam.y += (dy - cam.y) * k; cam.z += (dz - cam.z) * k;
+    /* look at the avatar from the smoothed position */
+    var lx = tx - cam.x, ly = ty - cam.y, lz = tz - cam.z, ll = Math.hypot(lx, ly, lz) || 1; lx /= ll; ly /= ll; lz /= ll;
+    cam.fx = lx; cam.fy = ly; cam.fz = lz;
+    var rx = -lz, rz = lx, rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl; cam.rx = rx; cam.ry = 0; cam.rz = rz;
+    /* u = cross(r, f) with r = (rx,0,rz) */
+    cam.ux = 0 * lz - rz * ly; cam.uy = rz * lx - rx * lz; cam.uz = rx * ly - 0 * lx;
+  }
+  function proj(x, y, z, o) {
+    var rx = x - cam.x, ry = y - cam.y, rz = z - cam.z, d = rx * cam.fx + ry * cam.fy + rz * cam.fz; o[2] = d; if (d < 4) { o[3] = 0; return false; }
+    var px = rx * cam.rx + rz * cam.rz, py = rx * cam.ux + ry * cam.uy + rz * cam.uz, s = vp.fl / d; o[0] = vp.cx + px * s; o[1] = vp.cy - py * s; o[3] = s; return true;
+  }
+  var P = [0, 0, 0, 0];
+
+  /* ---------- the avatar: own model, built from capsules and spheres ---------- */
+  var COL = { hood: '#2E8B57', hoodD: '#1E6B40', hoodL: '#4FB27A', jeans: '#2F5F9E', jeansL: '#4B7DBD', jeansD: '#21457A', shoe: '#101C45', shoeL: '#2A3C7A', sole: '#C9D3EA', skin: '#E0AC83' };
+  function avParts(now) {
+    var sw = reduced ? 0 : Math.sin(now / 380), bob = reduced ? 0 : Math.sin(now / 600) * 2.2, sp = Math.hypot(av.vx, av.vy, av.vz), lean = av.lean, kick = sw * (0.25 + clamp(sp / 260, 0, 1) * 0.35);
+    var parts = [];
+    function T(x, y, z) { /* local -> pitch (lean) -> world heading */
+      var ca = Math.cos(lean), sa = Math.sin(lean), y2 = y * ca - z * sa, z2 = y * sa + z * ca, ch = Math.cos(av.h), sh = Math.sin(av.h);
+      return [av.x + x * ch + z2 * sh, av.y + y2 + bob, av.z + x * sh - z2 * ch];
+    }
+    function cap(a, b, r, c, cl, cd) { parts.push({ k: 'c', a: T(a[0], a[1], a[2]), b: T(b[0], b[1], b[2]), r: r, c: c, l: cl, d: cd }); }
+    function sph(a, r, c, cl, cd) { parts.push({ k: 's', a: T(a[0], a[1], a[2]), r: r, c: c, l: cl, d: cd }); }
+    /* legs trail behind the flight, a little swing (blue denim) */
+    cap([-4.2, 4, 0], [-4.6, -12, -4 - kick * 6], 3.7, COL.jeans, COL.jeansL, COL.jeansD);
+    cap([4.2, 4, 0], [4.6, -12, -4 + kick * 6], 3.7, COL.jeans, COL.jeansL, COL.jeansD);
+    cap([-4.6, -12, -4 - kick * 6], [-4.8, -17, -9 - kick * 8], 3.5, COL.jeans, COL.jeansL, COL.jeansD);
+    cap([4.6, -12, -4 + kick * 6], [4.8, -17, -9 + kick * 8], 3.5, COL.jeans, COL.jeansL, COL.jeansD);
+    /* navy running shoes with a light sole */
+    cap([-4.8, -17, -9 - kick * 8], [-4.8, -19.5, -1 - kick * 8], 3.3, COL.shoe, COL.shoeL, COL.shoe);
+    cap([4.8, -17, -9 + kick * 8], [4.8, -19.5, -1 + kick * 8], 3.3, COL.shoe, COL.shoeL, COL.shoe);
+    cap([-4.8, -21.4, -8 - kick * 8], [-4.8, -21.4, 0 - kick * 8], 1.1, COL.sole, COL.sole, COL.sole);
+    cap([4.8, -21.4, -8 + kick * 8], [4.8, -21.4, 0 + kick * 8], 1.1, COL.sole, COL.sole, COL.sole);
+    /* hoodie body and sleeves (green) */
+    cap([0, 4, 0], [0, 22, 0], 8.6, COL.hood, COL.hoodL, COL.hoodD);
+    cap([0, 3, 0], [0, 6, 0], 9.2, COL.hoodD, COL.hood, COL.hoodD);
+    cap([-9.4, 21, 0], [-13 - sw * 1.5, 9, 2 + sw * 3], 3.3, COL.hood, COL.hoodL, COL.hoodD);
+    cap([9.4, 21, 0], [13 + sw * 1.5, 9, 2 - sw * 3], 3.3, COL.hood, COL.hoodL, COL.hoodD);
+    sph([-13 - sw * 1.5, 7.6, 2 + sw * 3], 2.5, COL.skin, '#F2C9A5', '#B58563');
+    sph([13 + sw * 1.5, 7.6, 2 - sw * 3], 2.5, COL.skin, '#F2C9A5', '#B58563');
+    /* hood always up: back of the hood, a tall peak, a shaded opening toward the front */
+    sph([0, 28.5, -0.6], 8.6, COL.hood, COL.hoodL, COL.hoodD);
+    sph([0, 33.5, -3.2], 4.2, COL.hood, COL.hoodL, COL.hoodD);
+    cap([-7.6, 24, -1], [7.6, 24, -1], 3.6, COL.hoodD, COL.hood, COL.hoodD);
+    return parts;
+  }
+  var SP = [0, 0, 0, 0], SQ = [0, 0, 0, 0];
+  function drawAvatar(now) {
+    var parts = avParts(now), list = [], i, p, ok;
+    for (i = 0; i < parts.length; i++) { p = parts[i]; ok = proj(p.a[0], p.a[1], p.a[2], SP); if (!ok) continue; p.sa = [SP[0], SP[1], SP[2], SP[3]]; if (p.k === 'c') { if (!proj(p.b[0], p.b[1], p.b[2], SQ)) continue; p.sb = [SQ[0], SQ[1], SQ[2], SQ[3]]; p.z = (p.sa[2] + p.sb[2]) / 2; } else p.z = p.sa[2]; list.push(p); }
+    list.sort(function (a, b) { return b.z - a.z; });
+    cx.lineCap = 'round';
+    for (i = 0; i < list.length; i++) {
+      p = list[i];
+      if (p.k === 'c') {
+        var w = p.r * 2 * p.sa[3];
+        cx.strokeStyle = p.d; cx.lineWidth = w + 1.4; cx.beginPath(); cx.moveTo(p.sa[0], p.sa[1]); cx.lineTo(p.sb[0], p.sb[1]); cx.stroke();
+        cx.strokeStyle = p.c; cx.lineWidth = w * 0.86; cx.beginPath(); cx.moveTo(p.sa[0], p.sa[1]); cx.lineTo(p.sb[0], p.sb[1]); cx.stroke();
+        cx.strokeStyle = p.l; cx.globalAlpha = 0.55; cx.lineWidth = w * 0.3; cx.beginPath(); cx.moveTo(p.sa[0] - w * 0.18, p.sa[1] - w * 0.12); cx.lineTo(p.sb[0] - w * 0.18, p.sb[1] - w * 0.12); cx.stroke(); cx.globalAlpha = 1;
+      } else {
+        var rr = p.r * p.sa[3], g = cx.createRadialGradient(p.sa[0] - rr * 0.35, p.sa[1] - rr * 0.4, rr * 0.1, p.sa[0], p.sa[1], rr);
+        g.addColorStop(0, p.l); g.addColorStop(0.55, p.c); g.addColorStop(1, p.d); cx.fillStyle = g; cx.beginPath(); cx.arc(p.sa[0], p.sa[1], rr, 0, 6.2832); cx.fill();
+      }
+    }
+  }
+
+  /* ---------- sprites (own, soft) ---------- */
+  var sprC = {};
+  function sprite(rgb, peak) {
+    var k = rgb.join() + peak; if (sprC[k]) return sprC[k];
+    var o = doc.createElement('canvas'); o.width = o.height = 64; var g = o.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32), c = rgb.join(',');
+    r.addColorStop(0, 'rgba(' + c + ',' + peak + ')'); r.addColorStop(0.25, 'rgba(' + c + ',' + peak * 0.45 + ')'); r.addColorStop(0.6, 'rgba(' + c + ',' + peak * 0.1 + ')'); r.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); sprC[k] = o; return o;
+  }
+  var SPR_Y = sprite([205, 238, 255], 1), SPR_R = sprite([196, 170, 255], 1), SPR_T = sprite([160, 220, 255], 0.9);
+
+  /* ---------- drawing ---------- */
+  function fog(d) { var far = quality === 0 ? 900 : 1500, a = 1 - (d - 220) / (far - 220); return a < 0 ? 0 : a > 1 ? 1 : a * a; }
+  var items = [];
+  var draws = 0, frames = 0, labRects = [];
+  function drawWorld(now) {
+    draws++;
+    var i, n, e, q = quality, w = innerWidth;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05081c'); g.addColorStop(1, '#010206'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    /* brain shell: three faint great circles give the volume */
+    cx.lineWidth = 1; cx.strokeStyle = 'rgba(120,160,255,.10)';
+    [[0], [1], [2]].forEach(function (a) { cx.beginPath(); var open = false; for (var k = 0; k <= 48; k++) { var t = k / 48 * 6.2832, c = Math.cos(t), s = Math.sin(t), x = 0, y = 0, z = 0; if (a[0] === 0) { x = c * 780; z = s * 420; y = 0; } else if (a[0] === 1) { x = c * 780; y = s * 450; z = 0; } else { z = c * 420; y = s * 450; x = 0; } if (proj(x, y, z, P)) { if (!open) { cx.moveTo(P[0], P[1]); open = true; } else cx.lineTo(P[0], P[1]); } else open = false; } cx.stroke(); });
+    /* lobe haze behind everything */
+    for (i = 0; i < B.hubs.length; i++) { n = B.hubs[i]; var wp = n.w3; if (!proj(wp.x, wp.y, wp.z, P)) continue; var sz = 300 * P[3], f = fog(P[2] * 0.6) * 0.55; cx.globalAlpha = f; cx.drawImage(n.nb.spr, P[0] - sz, P[1] - sz, sz * 2, sz * 2); }
+    cx.globalAlpha = 1;
+    /* far dust (before the avatar), near dust drawn last */
+    var nearDust = [], dl = q === 0 ? 70 : q === 1 ? 150 : 260;
+    for (i = 0; i < dl; i++) { var d = dust[i]; if (!proj(d[0], d[1], d[2], P)) continue; var fa = fog(P[2]) * (0.25 + 0.5 * d[3]); if (fa <= 0.01) continue; if (P[2] < 160) { nearDust.push([P[0], P[1], P[3], fa, d[3]]); continue; } cx.globalAlpha = fa; cx.fillStyle = d[3] < 0.5 ? '#9fc0ff' : '#c3b0ff'; var rs = Math.max(0.6, 1.4 * P[3] * 2); cx.fillRect(P[0], P[1], rs, rs); }
+    cx.globalAlpha = 1;
+    /* project nodes */
+    var act = focus && N[focus] ? focus : null;
+    for (i = 0; i < nodes.length; i++) { n = nodes[i]; var w3 = n.w3; if (proj(w3.x, w3.y, w3.z, P)) { w3.sx = P[0]; w3.sy = P[1]; w3.sz = P[2]; w3.ss = P[3]; } else w3.sz = -1; }
+    /* links: curved, tapered by weight, fogged; the active path is the only rainbow */
+    var steps = q === 0 ? 3 : q === 1 ? 5 : 10;
+    items.length = 0;
+    for (i = 0; i < edgeList.length; i++) {
+      var o = edgeList[i]; e = o.e; var za = e.a.w3.sz, zb = e.b.w3.sz; if (za < 0 && zb < 0) continue; var zm = (za + zb) / 2; if (zm > (q === 0 ? 1000 : 1700)) continue; items.push([zm, 0, o]);
+    }
+    for (i = 0; i < nodes.length; i++) { n = nodes[i]; if (n.w3.sz > 0 && n.w3.sz < (q === 0 ? 1000 : 1700)) items.push([n.w3.sz, 1, n]); }
+    items.sort(function (a, b) { return b[0] - a[0]; });
+    var avz = Math.hypot(av.x - cam.x, av.y - cam.y, av.z - cam.z), avDrawn = false, selId = act;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!avDrawn && it[0] < avz) { drawAvatar(now); avDrawn = true; }
+      if (it[1] === 0) {
+        o = it[2]; e = o.e; var f2 = fog(it[0]); if (f2 <= 0.02) continue; var hot = e.nb && e.nb.hot > now, adj = selId && (e.a.id === selId || e.b.id === selId);
+        var al = (0.08 + 0.45 * e.w + (adj ? 0.25 : 0)) * f2, lw = clamp((0.5 + 1.8 * e.w) * (vp.fl / Math.max(it[0], 60)) * 1.6, 0.4, 3.2);
+        var step = Math.max(1, Math.round(10 / steps)), prevOk = false, k, pt, sp = o.sp;
+        cx.beginPath(); var any = false;
+        for (k = 0; k <= 10; k += step) { pt = o.pts[k]; if (proj(pt[0], pt[1], pt[2], P)) { if (!prevOk) cx.moveTo(P[0], P[1]); else cx.lineTo(P[0], P[1]); prevOk = true; any = true; sp[k][0] = P[0]; sp[k][1] = P[1]; sp[k][2] = P[2]; } else prevOk = false; }
+        if (!any) continue;
+        cx.lineWidth = lw; cx.strokeStyle = e.nb ? e.nb.col + al.toFixed(3) + ')' : 'rgba(150,178,236,' + al.toFixed(3) + ')'; cx.stroke();
+        if (hot && q > 0) {
+          cx.globalCompositeOperation = 'lighter'; cx.lineWidth = lw * 1.2 + 0.6; var seg = 0;
+          for (k = 0; k + step <= 10; k += step) { var p0 = sp[k], p1 = sp[k + step]; if (!p0[2] || !p1[2]) continue; cx.strokeStyle = 'hsla(' + ((e.nb.h0 + seg * 36 + now * 0.05) % 360).toFixed(0) + ',92%,66%,' + (0.7 * f2 * Math.min(1, (e.nb.hot - now) / 700)).toFixed(2) + ')'; cx.beginPath(); cx.moveTo(p0[0], p0[1]); cx.lineTo(p1[0], p1[1]); cx.stroke(); seg++; }
+          cx.globalCompositeOperation = 'source-over';
+        }
+      } else {
+        n = it[2]; var w3n = n.w3, fz = fog(it[0]); if (fz <= 0.02) continue; var rpx = w3n.r * w3n.ss, isF = focus === n.id, isS = selected === n.id, ac = Math.max(n.act || 0, w3n.fl);
+        var qdim = body.classList.contains('qf') && n.type === 'page' && !(n.el && n.el.classList.contains('qhit'));
+        var szb = rpx * (q === 0 ? 5 : 7) * (1 + ac * 1.2) * (isF ? 1.5 : 1), fa2 = fz * (qdim ? 0.25 : 1);
+        cx.globalAlpha = Math.min(1, fa2 * (0.55 + 0.45 * ac + (isF ? 0.4 : 0))); cx.drawImage(n.nb.spr, w3n.sx - szb, w3n.sy - szb, szb * 2, szb * 2);
+        var m = n.nb.m; cx.globalAlpha = Math.min(1, fa2 + 0.15);
+        if (n.type === 'hub') { cx.lineWidth = Math.max(1, rpx * 0.22); cx.strokeStyle = 'rgb(' + m.join(',') + ')'; cx.fillStyle = 'rgba(4,7,22,.8)'; cx.beginPath(); cx.arc(w3n.sx, w3n.sy, Math.max(2, rpx), 0, 6.2832); cx.fill(); cx.stroke(); }
+        else { var gr = cx.createRadialGradient(w3n.sx - rpx * 0.3, w3n.sy - rpx * 0.35, rpx * 0.1, w3n.sx, w3n.sy, Math.max(1.5, rpx)); gr.addColorStop(0, n.type === 'core' ? '#ffffff' : '#f4f8ff'); gr.addColorStop(0.5, 'rgb(' + m.join(',') + ')'); gr.addColorStop(1, 'rgba(' + m.map(function (v) { return Math.round(v * 0.35); }).join(',') + ',1)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(w3n.sx, w3n.sy, Math.max(1.5, rpx), 0, 6.2832); cx.fill(); }
+        if (isF || isS) { cx.globalAlpha = 0.85; cx.lineWidth = 1.6; cx.strokeStyle = isS ? '#ffffff' : '#9ED0FF'; var pr = rpx * (2.3 + (reduced ? 0 : 0.25 * Math.sin(now / 260))); cx.beginPath(); cx.arc(w3n.sx, w3n.sy, pr, 0, 6.2832); cx.stroke(); }
+        cx.globalAlpha = 1;
+      }
+    }
+    if (!avDrawn) drawAvatar(now);
+    /* light trail */
+    if (!reduced && trail.length > 2) { cx.globalCompositeOperation = 'lighter'; for (i = trail.length - 1; i > 4; i -= (q === 0 ? 3 : 1)) { var tp = trail[i]; if (!proj(tp[0], tp[1], tp[2], P)) continue; var ta = (1 - i / trail.length) * 0.4; var tsz = Math.max(3, 5 * P[3]); cx.globalAlpha = ta; cx.drawImage(SPR_T, P[0] - tsz, P[1] - tsz, tsz * 2, tsz * 2); } cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+    /* impulses: those the page bot sends along links, and mine from you to a neuron */
+    cx.globalCompositeOperation = 'lighter';
+    function head(x, y, z, a, sp) { if (!proj(x, y, z, P)) return; var s = Math.max(5, (6 + 12 * a) * P[3] * 3); cx.globalAlpha = Math.min(1, fog(P[2]) + 0.2); cx.drawImage(sp, P[0] - s, P[1] - s, s * 2, s * 2); }
+    var bp = B.pulses; if (!reduced) for (i = 0; i < bp.length; i++) { var p = bp[i]; if (now < p.t0) continue; var o2 = emap[p.from.id < p.to.id ? p.from.id + '|' + p.to.id : p.to.id + '|' + p.from.id]; if (!o2) continue; var u = Math.min(1, (now - p.t0) / p.dur), ee = u * u * (3 - 2 * u), s0 = p.from === o2.e.a ? ee : 1 - ee, idx = clamp(Math.round(s0 * 10), 0, 10), c3 = o2.pts[idx]; head(c3[0], c3[1], c3[2], p.a, p.nb === 'ret' ? SPR_R : SPR_Y); }
+    for (i = pulses.length - 1; i >= 0; i--) { var yp = pulses[i]; if (now < yp.t0) continue; var uu = Math.min(1, (now - yp.t0) / yp.dur), e2 = uu * uu * (3 - 2 * uu), A = yp.a, Bp = yp.b; var mx = (A[0] + Bp[0]) / 2, my = (A[1] + Bp[1]) / 2 + 24, mz = (A[2] + Bp[2]) / 2; var v1 = 1 - e2; var xx = v1 * v1 * A[0] + 2 * v1 * e2 * mx + e2 * e2 * Bp[0], yy = v1 * v1 * A[1] + 2 * v1 * e2 * my + e2 * e2 * Bp[1], zz = v1 * v1 * A[2] + 2 * v1 * e2 * mz + e2 * e2 * Bp[2]; head(xx, yy, zz, 0.9, yp.ret ? SPR_R : SPR_Y); if (uu >= 1) { pulses.splice(i, 1); yp.done && yp.done(); } }
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    /* near dust passes in front, out of focus */
+    for (i = 0; i < nearDust.length; i++) { var nd = nearDust[i], sz2 = 14 + 40 * nd[2]; cx.globalAlpha = nd[3] * 0.12; cx.drawImage(SPR_T, nd[0] - sz2, nd[1] - sz2, sz2 * 2, sz2 * 2); }
+    cx.globalAlpha = 1;
+    /* labels: thin, letter-spaced, with a dark halo; they fade with distance */
+    cx.textAlign = 'left'; cx.textBaseline = 'middle'; try { cx.letterSpacing = '1.2px'; } catch (x) {}
+    var lab = []; for (i = 0; i < nodes.length; i++) { n = nodes[i]; var z = n.w3.sz; if (z <= 0) continue; var lim = n.type === 'hub' || n.type === 'core' ? 900 : 330; if (focus === n.id || selected === n.id) lim = 99999; if (z > lim) continue; lab.push([z, n, lim]); }
+    lab.sort(function (a, b) { return a[0] - b[0]; }); if (lab.length > 22) lab.length = 22;
+    labRects.length = 0;
+    for (i = 0; i < lab.length; i++) { n = lab[i][1]; var la = n.id === focus || n.id === selected ? 1 : clamp(1.4 - lab[i][0] / lab[i][2] * 1.2, 0, 1); if (la <= 0.3) continue; la = 0.84 + 0.16 * la; var fs = n.type === 'hub' ? 13 : 12; cx.font = '400 ' + fs + 'px Inter,"Segoe UI",system-ui,sans-serif'; var tx = n.w3.sx + n.w3.r * n.w3.ss + 8, ty = n.w3.sy; labRects.push([tx, ty - fs, tx + cx.measureText(n.name).width, ty + fs, la]); var tw = cx.measureText(n.name).width; cx.globalAlpha = la * 0.88; cx.fillStyle = 'rgba(2,4,14,1)'; cx.fillRect(tx - 7, ty - fs * 0.85, tw + 14, fs * 1.7); cx.fillStyle = n.color; cx.globalAlpha = la * 0.9; cx.fillRect(tx - 7, ty - fs * 0.85, 2, fs * 1.7); cx.globalAlpha = la; cx.lineWidth = 3; cx.strokeStyle = 'rgba(2,4,14,.92)'; cx.lineJoin = 'round'; cx.strokeText(n.name, tx, ty); if (window.__xpNoLabels) continue; cx.fillStyle = n.id === focus ? '#ffffff' : '#EEF2FF'; cx.fillText(n.name, tx, ty); }
+    cx.globalAlpha = 1; try { cx.letterSpacing = '0px'; } catch (x) {}
+    /* touch stick */
+    if (touch.stick) { cx.globalAlpha = 0.5; cx.strokeStyle = '#9ED0FF'; cx.lineWidth = 2; cx.beginPath(); cx.arc(touch.stick.x0, touch.stick.y0, 46, 0, 6.2832); cx.stroke(); cx.fillStyle = 'rgba(158,208,255,.35)'; cx.beginPath(); cx.arc(touch.stick.x0 + touch.dx * 46, touch.stick.y0 + touch.dy * 46, 22, 0, 6.2832); cx.fill(); cx.globalAlpha = 1; }
+  }
+
+  /* ---------- input ---------- */
+  var I = { mx: 0, my: 0, mz: 0, lx: 0, ly: 0, boost: 0, brake: 0 };
+  function dz(v) { return Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84; }
+  function typing() { var t = doc.activeElement; return !!(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)); }
+  function pollPad(now) {
+    var g; try { g = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { g = []; }
+    var found = null; for (var i = 0; i < g.length; i++) if (g[i] && g[i].buttons) { found = g[i]; break; }
+    if (!found) { if (padOn) { padOn = false; syncHint(); } return null; }
+    if (!padOn) { padOn = true; syncHint(); }
+    var p = found, b = function (k) { return !!(p.buttons[k] && p.buttons[k].pressed); }, v = function (k) { return p.buttons[k] ? (p.buttons[k].value || (p.buttons[k].pressed ? 1 : 0)) : 0; }, ax = p.axes || [];
+    function edge(name, on, fn) { if (on && !padPrev[name]) { padPrev[name] = 1; fn(); } else if (!on) padPrev[name] = 0; }
+    var lx = dz(ax[0] || 0), ly = dz(ax[1] || 0), rx = dz(ax[2] || 0), ry = dz(ax[3] || 0);
+    I.mx += lx; I.mz += -ly; I.lx += rx; I.ly += ry; I.my += v(7) - v(6); if (b(5)) I.boost = 1; if (b(4)) I.brake = 1;
+    edge('x', b(0), function () { actSelect(); }); edge('o', b(1), function () { actBack(); }); edge('sq', b(2), function () { toList(); }); edge('tri', b(3), function () { actSearch(); });
+    edge('opt', b(9), function () { exit(); }); edge('tp', b(17), function () { vidaTouch(); });
+    edge('du', b(12), function () { hopDir(0, -1); }); edge('dd', b(13), function () { hopDir(0, 1); }); edge('dl', b(14), function () { hopDir(-1, 0); }); edge('dr', b(15), function () { hopDir(1, 0); });
+    return p;
+  }
+  function rumble() { try { var g = navigator.getGamepads(); for (var i = 0; i < g.length; i++) { var p = g[i]; if (p && p.vibrationActuator && p.vibrationActuator.playEffect) { p.vibrationActuator.playEffect('dual-rumble', { duration: 110, strongMagnitude: 0.6, weakMagnitude: 0.3 }); return; } } } catch (e) {} }
+  function vidaTouch() { try { var c = doc.querySelector('#vida-host canvas'); if (c) { c.dispatchEvent(new Event('pointerenter')); c.dispatchEvent(new Event('pointerdown')); } var say = $('say'); if (say && focus && N[focus]) { say.textContent = 'Looking at ' + N[focus].name + '.'; } } catch (e) {} }
+  function actSearch() { var q = $('qq'); if (q) { try { q.focus(); q.select(); } catch (e) {} } }
+  function toList() { exit(true); var b = $('qv-list'); if (b) b.click(); }
+
+  addEventListener('keydown', function (e) {
+    if (e.key === 'f' || e.key === 'F') { if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing() && mode === 'off' && !$('pal').classList.contains('show')) { e.preventDefault(); enter(); } return; }
+    if (mode === 'off') return;
+    if (typing()) return;
+    var c = e.code, k = e.key;
+    if (/^(KeyW|KeyA|KeyS|KeyD|KeyQ|KeyE|Space|KeyC|ShiftLeft|ShiftRight|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(c)) { if (mode === '3d' || /^(KeyW|KeyA|KeyS|KeyD|Arrow)/.test(c)) e.preventDefault(); keys[c] = 1; dirty = true; }
+    if (k === 'h' || k === 'H') { e.preventDefault(); exit(); return; }
+    if (k === 'Escape') { e.preventDefault(); actBack(); return; }
+    if (k === 'Enter') { e.preventDefault(); actSelect(true); return; }
+    if (k === 'Tab') { e.preventDefault(); cycle(e.shiftKey ? -1 : 1); return; }
+    if (c === 'KeyE' && !e.repeat) { if (focus || selected) { e.preventDefault(); actSelect(); keys.KeyE = 0; } }
+  }, true);
+  addEventListener('keyup', function (e) { keys[e.code] = 0; }, true);
+  addEventListener('blur', function () { keys = {}; });
+  function readKeys() {
+    var k = keys; I.mx += (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0); I.mz += (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
+    I.my += ((k.KeyE && !focus && !selected) || k.Space ? 1 : 0) - (k.KeyQ || k.KeyC ? 1 : 0); if (k.ShiftLeft || k.ShiftRight) I.boost = 1;
+  }
+
+  /* pointer: drag to look, left half stick (touch), tap selects, two fingers pinch */
+  var ptrs = {}, down = null;
+  function lookBy(dx, dy) { cam.yaw += dx * 0.005; cam.pitch = clamp(cam.pitch + dy * 0.004, -1.2, 1.2); dirty = true; }
+  cv.addEventListener('pointerdown', function (e) {
+    if (mode !== '3d') return; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), type: e.pointerType, moved: 0 };
+    var ids = Object.keys(ptrs);
+    if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; touch.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), dist0: cam.dist }; touch.stick = null; return; }
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') { if (e.clientX < innerWidth / 2) { touch.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY }; touch.dx = touch.dy = 0; } else touch.look = e.pointerId; }
+    down = e.pointerId;
+  });
+  cv.addEventListener('pointermove', function (e) {
+    var p = ptrs[e.pointerId]; if (!p || mode !== '3d') return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
+    if (touch.pinch && Object.keys(ptrs).length >= 2) { var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y); cam.dist = clamp(touch.pinch.dist0 * touch.pinch.d0 / Math.max(20, d), 90, 600); dirty = true; return; }
+    if (touch.stick && touch.stick.id === e.pointerId) { var sx = e.clientX - touch.stick.x0, sy = e.clientY - touch.stick.y0, l = Math.hypot(sx, sy), m = Math.min(1, l / 46); touch.dx = l ? sx / l * m : 0; touch.dy = l ? sy / l * m : 0; dirty = true; return; }
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) return; lookBy(dx, dy);
+  });
+  function ptrEnd(e) {
+    var p = ptrs[e.pointerId]; if (!p) return; delete ptrs[e.pointerId];
+    if (touch.pinch && Object.keys(ptrs).length < 2) touch.pinch = null;
+    if (touch.stick && touch.stick.id === e.pointerId) { touch.stick = null; touch.dx = touch.dy = 0; }
+    if (touch.look === e.pointerId) touch.look = null;
+    if (e.type === 'pointerup' && p.moved < 12 && performance.now() - p.t0 < 450 && mode === '3d') { var n = pickAt(e.clientX, e.clientY); if (n) { if (selected === n.id) openPage(n); else { pin = n.id; focusNode(n.id, true); showDetail(n.id); } } }
+  }
+  cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
+  cv.addEventListener('wheel', function (e) { if (mode !== '3d') return; e.preventDefault(); cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.08 : 0.92), 90, 600); dirty = true; }, { passive: false });
+  function pickAt(x, y) {
+    var best = null, bd = 1e9;
+    for (var i = 0; i < nodes.length; i++) { var n = nodes[i], w = n.w3; if (w.sz <= 0) continue; var rr = Math.max(24, w.r * w.ss * 2.2), d = Math.hypot(w.sx - x, w.sy - y); if (d <= rr && d < bd) { bd = d; best = n; } }
+    return best;
+  }
+
+  /* ---------- focus, select, detail panel ---------- */
+  function sendImpulse(from, to) {
+    /* a real link: the page bot sends it and the target answers; otherwise me -> neuron and back */
+    var link = from && emap[from.id < to.id ? from.id + '|' + to.id : to.id + '|' + from.id];
+    if (link) { NB.send(from, to, 0.9, 'send', 0, null); return; }
+    var a = [av.x, av.y + 12, av.z], b = [to.w3.x, to.w3.y, to.w3.z], now = performance.now();
+    if (reduced) { to.w3.fl = 1; NB.bump && NB.bump(2, 2); stats3.youSent++; stats3.youBack++; return; }
+    var back = { t0: now + 650, dur: 650, a: b, b: a, ret: 1, done: function () { NB.bump && NB.bump(0, 1); stats3.youBack++; } };
+    pulses.push({ t0: now, dur: 650, a: a, b: b, ret: 0, done: function () { to.act = Math.max(to.act, 0.9); NB.bump && NB.bump(1, 1); pulses.push(back); } });
+    NB.bump && NB.bump(1, 0); stats3.youSent++;
+  }
+  function focusNode(id, quiet) {
+    if (focus === id) return; var prev = focus && N[focus]; focus = id; dirty = true; if (!id) return; var n = N[id];
+    n.w3.fl = 1; if (!quiet || true) sendImpulse(prev && prev.adj ? prev : null, n);
+    announce(n.name);
+  }
+  function announce(t) { var a = $('xlive'); if (a) a.textContent = 'Focused ' + t; }
+  function updateFocus() {
+    var best = null, bd = 1e9, FR = 82;
+    if (pin && N[pin]) { var pw = N[pin].w3, pd = Math.hypot(pw.x - av.x, pw.y - av.y, pw.z - av.z) - pw.r; if (pd < FR * 1.5) { if (focus !== pin) focusNode(pin); return; } pin = null; }
+    for (var i = 0; i < nodes.length; i++) { var n = nodes[i], w = n.w3, d = Math.hypot(w.x - av.x, w.y - av.y, w.z - av.z) - w.r; if (d < bd) { bd = d; best = n; } }
+    if (focus && N[focus]) { var cw = N[focus].w3, cd = Math.hypot(cw.x - av.x, cw.y - av.y, cw.z - av.z) - cw.r; if (cd < FR * 1.3 && (!best || best.id === focus || bd > cd - 14)) return; }
+    if (best && bd < FR) focusNode(best.id); else if (focus && !selected) { focus = null; dirty = true; }
+  }
+  function cycle(dir) {
+    var list = nodes.slice().sort(function (a, b) { return Math.hypot(a.w3.x - av.x, a.w3.y - av.y, a.w3.z - av.z) - Math.hypot(b.w3.x - av.x, b.w3.y - av.y, b.w3.z - av.z); });
+    var cur = focus ? list.findIndex(function (n) { return n.id === focus; }) : -1, nx = list[clamp(cur + dir, 0, list.length - 1)] || list[0];
+    if (cur < 0) nx = list[dir > 0 ? 0 : list.length - 1]; flyTo(nx.id);
+  }
+  function hopDir(dx, dy) {
+    var from = focus && N[focus] ? N[focus] : null, cand = from ? from.adj.map(function (e) { return e.a === from ? e.b : e.a; }) : nodes.slice();
+    var best = null, bs = -1e9; /* screen-space direction relative to the camera */
+    cand.forEach(function (n) { if (n === from || !n.w3 || n.w3.sz <= 0) return; var fx = from ? from.w3.sx : vp.cx, fy = from ? from.w3.sy : vp.cy, vx = n.w3.sx - fx, vy = n.w3.sy - fy, l = Math.hypot(vx, vy) || 1, dot = (vx * dx + vy * dy) / l; if (dot < 0.25) return; var sc = dot * 2 - l / 700 + (from ? from.adj.find(function (e) { return (e.a === n || e.b === n); }).w : 0); if (sc > bs) { bs = sc; best = n; } });
+    if (!best && from) { var al = from.adj.map(function (e) { return e.a === from ? e.b : e.a; }); best = al[0]; }
+    if (best) flyTo(best.id);
+  }
+  function flyTo(id) {
+    var n = N[id]; if (!n) return; var w = n.w3, dx = av.x - w.x, dy = av.y - w.y, dz = av.z - w.z, d = Math.hypot(dx, dy, dz) || 1, stop = w.r + 40;
+    auto = { id: id, x: w.x + dx / d * stop, y: w.y + dy / d * stop, z: w.z + dz / d * stop };
+    if (reduced) { av.x = auto.x; av.y = auto.y; av.z = auto.z; av.vx = av.vy = av.vz = 0; auto = null; pin = id; camUpdate(0, true); dirty = true; focusNode(id); }
+  }
+  function openPage(n) { if (n && n.type === 'page' && n.url) location.href = n.url; }
+  function actSelect(enter) {
+    var id = focus || selected; if (!id) return; var n = N[id]; if (!n) return;
+    if (selected === id && $('xpanel') && !$('xpanel').hidden) { if (n.type === 'page') openPage(n); return; }
+    showDetail(id); rumble();
+  }
+  function actBack() { if (selected) { closeDetail(); return; } exit(); }
+  function showDetail(id) {
+    var n = N[id]; if (!n) return; selected = id; var p = $('xpanel'); body.classList.add('xp-open'); p.hidden = false; p.className = 'show ' + (sheetMode() ? 'sheet' : 'side'); p.style.setProperty('--c', n.color);
+    var rec = recs[id], sec = n.sector && N['hub:' + n.sector] ? N['hub:' + n.sector].name : '', cat = rec ? rec[2] : '', upd = rec ? rec[7] : '';
+    var h = '';
+    if (n.type === 'page') h += '<a class="xopen" id="xopen" href="' + n.url + '"><span>' + (n.status === 'offline' ? 'Open repository' : 'Open page') + '</span><span aria-hidden="true">&#8594;</span></a>';
+    h += '<h2></h2><p class="xd"></p><div class="xm"></div><div class="xl"><div class="xcap">Linked neurons</div><div class="xlinks"></div></div><div class="xu"></div><div class="xk">Press E, Enter, X or click again to open. Escape or O closes and keeps your place.</div>';
+    p.querySelector('.xb').innerHTML = h;
+    p.querySelector('h2').textContent = n.name;
+    p.querySelector('.xd').textContent = n.type === 'page' ? n.desc : n.type === 'hub' ? (N['hub:' + n.sector] ? (n.name + ' sector, ' + n.adj.length + ' links.') : '') : 'The core of the map. It links to every sector hub.';
+    var m = p.querySelector('.xm'); [n.type === 'page' ? sec : n.type === 'hub' ? 'Sector hub' : 'Core', cat].filter(Boolean).forEach(function (t) { var s = doc.createElement('span'); s.textContent = t; m.appendChild(s); });
+    var lk = p.querySelector('.xlinks'), list = n.adj.slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 7);
+    list.forEach(function (e) { var o = e.a === n ? e.b : e.a, b = doc.createElement('button'); b.type = 'button'; b.textContent = o.name; b.style.setProperty('--c', o.color); b.addEventListener('click', function () { flyTo(o.id); }); lk.appendChild(b); });
+    p.querySelector('.xu').textContent = n.type === 'page' ? ('Last updated ' + (upd || 'not tracked (offline repository)')) : '';
+    var op = $('xopen'); if (op) op.addEventListener('click', function (e) { /* real link */ });
+    dirty = true; needRs = true; measureVp(); if (!reduced) { n.w3.fl = 1; }
+    try { NB.hit && NB.hit(n); } catch (x) {}
+  }
+  function closeDetail() { selected = null; body.classList.remove('xp-open'); var p = $('xpanel'); if (p) { p.hidden = true; p.className = ''; } needRs = true; dirty = true; }
+  $('xpanel') || (function () { var p = doc.createElement('aside'); p.id = 'xpanel'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Neuron details'); p.innerHTML = '<button id="xclose" type="button" aria-label="Close details">&times;</button><div class="xb"></div>'; body.appendChild(p); p.querySelector('#xclose').addEventListener('click', function () { closeDetail(); }); })();
+  var xl = doc.createElement('div'); xl.id = 'xlive'; xl.setAttribute('aria-live', 'polite'); xl.className = 'xsr'; body.appendChild(xl);
+  var hint = doc.createElement('div'); hint.id = 'xhint'; hint.hidden = true; body.appendChild(hint);
+  var tbox = doc.createElement('div'); tbox.id = 'xtouch'; tbox.hidden = true; tbox.innerHTML = '<button type="button" id="xtu" aria-label="Fly up">&#9650;</button><button type="button" id="xtd" aria-label="Fly down">&#9660;</button>'; body.appendChild(tbox);
+  ['xtu', 'xtd'].forEach(function (id) { var b = $(id); b.addEventListener('pointerdown', function (e) { e.preventDefault(); touch[id === 'xtu' ? 'up' : 'down'] = 1; dirty = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { b.addEventListener(t, function () { touch[id === 'xtu' ? 'up' : 'down'] = 0; }); }); });
+  var toast = doc.createElement('div'); toast.id = 'xtoast'; toast.hidden = true; toast.setAttribute('role', 'status'); body.appendChild(toast);
+  function syncHint() {
+    if (mode === 'off') { hint.hidden = true; tbox.hidden = true; return; }
+    var t = padOn ? 'L stick move · R stick look · L2 down · R2 up · R1 boost · L1 brake · D-pad next neuron · X select · O back · △ search · □ list · Options home' : coarse ? 'Left side: move · right side: look · pinch: zoom · tap a neuron' : 'WASD move · drag look · Shift boost · Q down · E up / select · Tab next · H home';
+    hint.textContent = t; hint.className = padOn ? 'pad' : ''; hint.hidden = false; tbox.hidden = !(coarse && mode === '3d');
+  }
+  addEventListener('gamepadconnected', function () { pads++; padOn = true; syncHint(); }); addEventListener('gamepaddisconnected', function () { pads = Math.max(0, pads - 1); });
+
+  /* ---------- the loop ---------- */
+  function frame(now) {
+    if (mode !== '3d') { raf = 0; return; } if (doc.hidden) { raf = 0; return; }
+    raf = requestAnimationFrame(frame);
+    frames++; var t0 = performance.now(); if (lastRaf) { var rd = now - lastRaf; if (rd < 500) { rperf.push(rd); if (rperf.length > 300) rperf.shift(); fpsAcc.push(rd); } } lastRaf = now;
+    var dt = Math.min(0.05, (now - lastT) / 1000) * ts; if (!lastT) dt = 0.016; lastT = now;
+    if (needRs) { needRs = false; resize(); measureVp(); }
+    I.mx = I.my = I.mz = I.lx = I.ly = 0; I.boost = I.brake = 0;
+    var p = pollPad(now); readKeys(); I.mx += touch.dx; I.mz += -touch.dy; I.my += touch.up - touch.down; if (touch.dx * touch.dx + touch.dy * touch.dy > 0.85) I.boost = 1;
+    if (I.lx || I.ly) { cam.yaw += I.lx * 2.4 * dt; cam.pitch = clamp(cam.pitch + I.ly * 1.8 * dt, -1.2, 1.2); }
+    var mag = Math.hypot(I.mx, I.my, I.mz), manual = mag > 0.2;
+    if (manual) { auto = null; pin = null; }
+    var sy = Math.sin(cam.yaw), cyw = Math.cos(cam.yaw), cp = Math.cos(cam.pitch), spp = Math.sin(cam.pitch);
+    var ffx = sy * cp, ffy = spp, ffz = -cyw * cp, rrx = cyw, rrz = sy, MAXS = 230 * (I.boost ? 2.4 : 1), tvx = 0, tvy = 0, tvz = 0, kk = 1.5;
+    var mxn = clamp(I.mx, -1, 1), mzn = clamp(I.mz, -1, 1), myn = clamp(I.my, -1, 1);
+    if (manual) { tvx = (ffx * mzn + rrx * mxn) * MAXS; tvy = (ffy * mzn + myn) * MAXS; tvz = (ffz * mzn + rrz * mxn) * MAXS; kk = 2.8; }
+    else if (auto) { var ax = auto.x - av.x, ay = auto.y - av.y, az = auto.z - av.z, ad = Math.hypot(ax, ay, az); if (ad < 6) { var aid = auto.id; auto = null; pin = aid; focusNode(aid); } else { var spd = Math.min(520, ad * 2.6 + 40); tvx = ax / ad * spd; tvy = ay / ad * spd; tvz = az / ad * spd; kk = 3.2; } }
+    if (I.brake) { tvx = tvy = tvz = 0; kk = 9; }
+    var k = 1 - Math.exp(-dt * kk); av.vx += (tvx - av.vx) * k; av.vy += (tvy - av.vy) * k; av.vz += (tvz - av.vz) * k;
+    av.x += av.vx * dt; av.y += av.vy * dt; av.z += av.vz * dt;
+    /* soft push-off from neurons, soft bounds */
+    for (var i = 0; i < nodes.length; i++) { var w = nodes[i].w3, dx = av.x - w.x, dy = av.y - w.y, dz2 = av.z - w.z, d = Math.hypot(dx, dy, dz2) || 1, md = w.r + 13; if (d < md) { var nx = dx / d, ny = dy / d, nz = dz2 / d, pen = md - d; av.x += nx * pen * 0.55; av.y += ny * pen * 0.55; av.z += nz * pen * 0.55; var vn = av.vx * nx + av.vy * ny + av.vz * nz; if (vn < 0) { av.vx -= nx * vn * 1.15; av.vy -= ny * vn * 1.15; av.vz -= nz * vn * 1.15; } } }
+    var qb = (av.x / 980) * (av.x / 980) + (av.y / 560) * (av.y / 560) + (av.z / 720) * (av.z / 720); if (qb > 1) { var pull = (qb - 1) * 420 * dt; av.vx -= av.x / 980 * pull * 3; av.vy -= av.y / 560 * pull * 3; av.vz -= av.z / 720 * pull * 3; }
+    var sp = Math.hypot(av.vx, av.vy, av.vz), hsp = Math.hypot(av.vx, av.vz);
+    if (hsp > 14) { var th = Math.atan2(av.vx, -av.vz), dh = Math.atan2(Math.sin(th - av.h), Math.cos(th - av.h)); av.h += dh * (1 - Math.exp(-dt * 6)); }
+    av.lean += ((clamp(sp / 300, 0, 1) * 0.7 + 0.12) - av.lean) * (1 - Math.exp(-dt * 5));
+    if (!reduced && manual && mzn > 0.2) { var dyaw = Math.atan2(Math.sin(av.h - cam.yaw), Math.cos(av.h - cam.yaw)); cam.yaw += dyaw * (1 - Math.exp(-dt * 0.9)) * clamp(sp / 200, 0, 1); }
+    if (!reduced && now - trailT > 34) { trailT = now; trail.unshift([av.x, av.y + 10, av.z]); if (trail.length > 26) trail.pop(); }
+    camUpdate(dt, false); updateFocus();
+    for (i = 0; i < nodes.length; i++) { var f = nodes[i].w3; f.fl = clamp(f.fl - dt * 0.8, 0, 1); if (focus === nodes[i].id) f.fl = Math.max(f.fl, 0.75); }
+    var moving = sp > 0.5 || auto || manual || pulses.length || B.pulses.length;
+    if (!reduced || moving || dirty) { drawWorld(now); dirty = false; }
+    var dtj = performance.now() - t0; perf.push(dtj); if (perf.length > 300) perf.shift();
+    qualityStep();
+  }
+  function qualityStep() {
+    if (fpsAcc.length < 60) return; var s = 0; fpsAcc.forEach(function (v) { s += v; }); var avg = s / fpsAcc.length; fpsAcc.length = 0;
+    if (avg > 20 && quality > 0) { quality--; qlog.push({ q: quality, avg: +avg.toFixed(1) }); slowWin = 0; needRs = true; return; }
+    if (avg > 40 && quality === 0) { slowWin++; if (slowWin >= 2 && !noFallback && !window.__xpNoFallback) { fallback('slow'); } return; }
+    slowWin = 0; if (avg < 13.5 && quality < 2) { fastWin++; if (fastWin >= 3) { quality++; fastWin = 0; qlog.push({ q: quality, avg: +avg.toFixed(1) }); needRs = true; } } else fastWin = 0;
+  }
+  doc.addEventListener('visibilitychange', function () { if (doc.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else if (mode === '3d' && !raf) { lastT = 0; lastRaf = 0; raf = requestAnimationFrame(frame); } else if (mode === '2d' && !raf2) raf2 = requestAnimationFrame(loop2d); });
+
+  /* ---------- enter / exit ---------- */
+  function webOk() { try { var c = doc.createElement('canvas'); return !!(c.getContext && c.getContext('2d')) && typeof requestAnimationFrame === 'function'; } catch (e) { return false; } }
+  function setSeg(on) { ['qv-map', 'qv-list', 'qv-explore'].forEach(function (id) { var b = $(id); if (b) b.setAttribute('aria-pressed', (id === 'qv-explore') === on ? 'true' : 'false'); }); }
+  function enter() {
+    if (mode !== 'off') return;
+    if (body.classList.contains('listmode') || body.classList.contains('cards')) { var mb = $('qv-map'); if (mb && body.classList.contains('listmode')) mb.click(); else { var bv = $('btn-view'); if (bv && body.classList.contains('cards')) bv.click(); } setTimeout(doEnter, 220); } else doEnter();
+  }
+  function doEnter() {
+    if (mode !== 'off') return; try { B.closePanel(); } catch (e) {}
+    if (forced2d || !webOk()) { enter2d(forced2d ? 'forced' : 'nocanvas'); return; }
+    try { B.layout(true); } catch (e) {} if (!built) buildWorld();
+    mode = '3d'; body.classList.add('explore'); setSeg(true); quality = coarse ? 1 : 2; fpsAcc.length = 0; slowWin = fastWin = 0;
+    av.x = 0; av.y = 20; av.z = 640; av.vx = av.vy = av.vz = 0; av.h = 0; cam.yaw = 0; cam.pitch = -0.2; cam.dist = 250; trail.length = 0; focus = null; selected = null; auto = null; pin = null; pulses.length = 0; closeDetail();
+    needRs = true; resize(); measureVp(); camUpdate(0, true); cam.x = av.x; cam.y = av.y + 40; cam.z = av.z + cam.dist; camUpdate(0, true); syncHint(); dirty = true; lastT = 0; lastRaf = 0;
+    announce('Explore mode. Fly with the stick or W A S D.'); if (!doc.hidden) raf = requestAnimationFrame(frame);
+  }
+  function exit(toListNext) {
+    if (mode === 'off') return; var was = mode; if (raf) { cancelAnimationFrame(raf); raf = 0; } if (raf2) { cancelAnimationFrame(raf2); raf2 = 0; }
+    mode = 'off'; body.classList.remove('explore', 'explore2d'); closeDetail(); if (xfEl) { xfEl.classList.remove('xfocus'); xfEl = null; } fl2 = null; lock2 = false; keys = {}; touch.stick = null; touch.dx = touch.dy = 0; syncHint(); toast.hidden = true;
+    var cur = $('xcur'); if (cur) cur.hidden = true;
+    setSeg(false); var mb = $('qv-map'); if (mb && !toListNext) mb.click(); else if (mb) setSeg(false);
+    try { B.layout(true); } catch (e) {} var fv = $('qv-explore'); if (fv) fv.focus && 0;
+  }
+  function fallback(why) { if (mode !== '3d') return; if (raf) { cancelAnimationFrame(raf); raf = 0; } mode = 'off'; body.classList.remove('explore'); closeDetail(); enter2d(why); }
+
+  /* ---------- 2D fallback: the flat brain with a cursor, big targets, focus follows the cursor ---------- */
+  var raf2 = 0, cur = { x: 0, y: 0 }, last2 = 0, fl2 = null, lock2 = false, xfEl = null;
+  function setF2(n) { fl2 = n; if (xfEl) xfEl.classList.remove('xfocus'); xfEl = n ? n.el : null; if (n) { n.el.classList.add('xfocus'); try { n.el.focus({ preventScroll: true }); } catch (e) {} } }
+  function enter2d(why) {
+    mode = '2d'; body.classList.add('explore2d'); setSeg(true);
+    var c = $('xcur'); if (!c) { c = doc.createElement('div'); c.id = 'xcur'; c.setAttribute('aria-hidden', 'true'); body.appendChild(c); }
+    c.hidden = false; cur.x = innerWidth / 2; cur.y = innerHeight / 2; c.style.transform = 'translate(' + cur.x + 'px,' + cur.y + 'px)';
+    toast.textContent = why === 'forced' ? 'Explore: 2D brain mode. Move the cursor with the stick or keys.' : '3D is not available or too slow here. Explore uses the flat brain with a cursor.'; toast.hidden = false; setTimeout(function () { toast.hidden = true; }, 6000);
+    syncHint(); last2 = 0; if (!doc.hidden) raf2 = requestAnimationFrame(loop2d); announce('2D explore mode');
+  }
+  function nearestStar(x, y, R) { var best = null, bd = R; nodes.forEach(function (n) { var d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } }); return best; }
+  function loop2d(now) {
+    if (mode !== '2d' || doc.hidden) { raf2 = 0; return; } raf2 = requestAnimationFrame(loop2d);
+    var dt = Math.min(0.05, (now - (last2 || now)) / 1000); last2 = now;
+    var g; try { g = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { g = []; } var p = null; for (var i = 0; i < g.length; i++) if (g[i] && g[i].buttons) { p = g[i]; break; }
+    var mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), my = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0);
+    if (p) {
+      if (!padOn) { padOn = true; syncHint(); } var b = function (k) { return !!(p.buttons[k] && p.buttons[k].pressed); }, ax = p.axes || [];
+      function edge(name, on, fn) { if (on && !padPrev[name]) { padPrev[name] = 1; fn(); } else if (!on) padPrev[name] = 0; }
+      mx += dz(ax[0] || 0) + dz(ax[2] || 0); my += dz(ax[1] || 0) + dz(ax[3] || 0);
+      edge('x', b(0), function () { sel2d(); }); edge('o', b(1), function () { back2d(); }); edge('sq', b(2), toList); edge('tri', b(3), actSearch); edge('opt', b(9), function () { exit(); }); edge('tp', b(17), vidaTouch);
+      edge('du', b(12), function () { hop2d('ArrowUp'); }); edge('dd', b(13), function () { hop2d('ArrowDown'); }); edge('dl', b(14), function () { hop2d('ArrowLeft'); }); edge('dr', b(15), function () { hop2d('ArrowRight'); });
+    }
+    if (mx || my) lock2 = false;
+    if (lock2 && fl2) { cur.x = fl2.x; cur.y = fl2.y; var c2 = $('xcur'); if (c2) c2.style.transform = 'translate(' + cur.x + 'px,' + cur.y + 'px)'; }
+    if (mx || my) { cur.x = clamp(cur.x + mx * 620 * dt, 4, innerWidth - 4); cur.y = clamp(cur.y + my * 620 * dt, (window.__topH || 64) + 4, innerHeight - 4); var c = $('xcur'); if (c) c.style.transform = 'translate(' + cur.x + 'px,' + cur.y + 'px)'; }
+    if (!lock2) { var n = nearestStar(cur.x, cur.y, 60); if (n && n !== fl2) setF2(n); else if (!n && fl2) setF2(null); }
+  }
+  function sel2d() { var n = fl2 || nearestStar(cur.x, cur.y, 80); if (n) { setF2(n); lock2 = true; try { n.el.click(); } catch (e) {} rumble(); } }
+  function back2d() { var pc = $('pclose'), pn = $('panel'); if (pn && !pn.hidden && pn.classList.contains('show') && pc) pc.click(); else exit(); }
+  function hop2d(k) { var el = doc.activeElement; if (!el || !el.classList || !el.classList.contains('star')) { var n = nearestStar(cur.x, cur.y, 1e9); if (n) setF2(n); return; } el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); var f = doc.activeElement; if (f && f.dataset && N[f.dataset.id]) { setF2(N[f.dataset.id]); lock2 = true; cur.x = fl2.x; cur.y = fl2.y; var c = $('xcur'); if (c) c.style.transform = 'translate(' + cur.x + 'px,' + cur.y + 'px)'; } }
+  addEventListener('keydown', function (e) { if (mode !== '2d' || typing()) return; var c = e.code; if (/^(KeyW|KeyA|KeyS|KeyD)$/.test(c)) { keys[c] = 1; e.preventDefault(); } if (e.key === 'h' || e.key === 'H') { e.preventDefault(); exit(); } else if (e.key === 'Escape') { e.preventDefault(); back2d(); } else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); sel2d(); } }, true);
+
+  /* ---------- the Explore button next to Constellation / List ---------- */
+  var seg = doc.querySelector('.qseg');
+  if (seg && !$('qv-explore')) {
+    var bx = doc.createElement('button'); bx.type = 'button'; bx.id = 'qv-explore'; bx.className = 'qseg-b qexp'; bx.setAttribute('aria-pressed', 'false'); bx.title = 'Explore: fly through the neural brain (F)';
+    bx.innerHTML = '<span aria-hidden="true">&#9650;</span><span class="qt qexp-t">Explore</span>'; seg.appendChild(bx);
+    bx.addEventListener('click', function () { if (mode === 'off') enter(); else exit(); });
+  }
+
+  window.__xp = {
+    enter: enter, exit: exit, mode: function () { return mode; }, state: function () { return { mode: mode, focus: focus, selected: selected, av: { x: av.x, y: av.y, z: av.z, vx: av.vx, vy: av.vy, vz: av.vz, h: av.h }, quality: quality, cam: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }, padOn: padOn, you: stats3, autopilot: !!auto }; },
+    perf: function () { function st(a) { var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length; return n ? { n: n, avg: s.reduce(function (t, x) { return t + x; }, 0) / n, p95: s[Math.floor(n * 0.95)], max: s[n - 1] } : { n: 0 }; } return { js: st(perf), raf: st(rperf), qlog: qlog, quality: quality }; },
+    labelRects: function () { return labRects.slice(); }, counters: function () { return { draws: draws, frames: frames }; }, resetPerf: function () { perf.length = 0; rperf.length = 0; qlog.length = 0; },
+    setTimeScale: function (v) { ts = v; }, flyTo: flyTo, focusId: function () { return focus; }, select: function () { actSelect(); }, hop: hopDir, cycle: cycle, nodesInfo: function () { return nodes.map(function (n) { return { id: n.id, x: n.w3.x, y: n.w3.y, z: n.w3.z, r: n.w3.r, sx: n.w3.sx, sy: n.w3.sy, sz: n.w3.sz }; }); },
+    forceQuality: function (q) { quality = q; needRs = true; }, noFallback: function (v) { noFallback = !!v; }, fallback: fallback, teleport: function (x, y, z) { av.x = x; av.y = y; av.z = z; av.vx = av.vy = av.vz = 0; camUpdate(0, true); dirty = true; }, vp: function () { return { x0: vp.x0, y0: vp.y0, x1: vp.x1, y1: vp.y1 }; }, cursor: function () { return { x: cur.x, y: cur.y, focus: fl2 && fl2.id }; }
+  };
 })();
 </script>
 </body>
