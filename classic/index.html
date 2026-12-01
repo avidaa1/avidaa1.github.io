@@ -2142,8 +2142,8 @@ function speakText(text){
     });
   }
 
-  const REAL_TOTAL_INCLUDING_HIDDEN=44; // public pages only
-  const PUBLIC_COUNT=43;
+  const PUBLIC_COUNT=(()=>{const e=document.getElementById('s-repos'),n=e?parseInt(e.textContent,10):0;return n>0?n:43;})(); // the synced count in the page (fallback 43)
+  const REAL_TOTAL_INCLUDING_HIDDEN=PUBLIC_COUNT+1; // public pages only
 
   function runCounterSequence(){
     const counterEl=document.getElementById('s-repos');
