@@ -323,6 +323,21 @@ body{cursor:none!important;}*{cursor:none!important;}
 #warp.on{opacity:1;}
 </style>
 <noscript><style>body{cursor:auto;background:#01030a;color:#c8d8f0;font-family:monospace;padding:40px;}.ns{max-width:600px;margin:0 auto;text-align:center;}.ns h1{color:#00ffff;font-size:48px;letter-spacing:12px;margin-bottom:16px;}.ns p{color:rgba(200,216,240,.6);margin-bottom:24px;line-height:1.8;}.ns a{color:#00ffff;text-decoration:none;display:block;padding:10px;border:1px solid rgba(0,255,255,.3);margin:8px 0;}</style><div class="ns"><h1>AVIDAA</h1><p>JavaScript is required to experience the AVIDAA universe.<br>Enable JS in your browser settings and reload.</p><a href="https://avidaa1.github.io/hub">HUB</a><a href="https://avidaa1.github.io/metaverse">METAVERSE</a><a href="https://avidaa1.github.io/suno">SUNO</a><a href="https://avidaa1.github.io/ai">AI ARCHIVE</a></div></noscript>
+<style id="classic-sync-20261201">
+#classic-back{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;font-family:var(--font-d);font-size:11px;letter-spacing:2px;color:#9fefff;text-decoration:none;border:1px solid rgba(0,255,255,.35);background:rgba(0,0,0,.45);white-space:nowrap}
+#classic-back:hover,#classic-back:focus-visible{color:#fff;border-color:rgba(0,255,255,.8);box-shadow:0 0 14px rgba(0,255,255,.35);outline:none}
+#classic-back:focus-visible{outline:2px solid #ffe000;outline-offset:2px}
+@media(max-width:560px){#classic-back{padding:0 10px;letter-spacing:1px}#classic-back .cb-t{font-size:10px}}
+#s-sync[data-static]{font-size:clamp(12px,2.1vw,19px);letter-spacing:1px;line-height:1.5;text-shadow:none}
+.sync-list{position:relative;z-index:10;max-width:1100px;margin:-28px auto 40px;padding:0 24px;font-family:var(--font-d)}
+.sync-list summary{cursor:pointer;list-style:none;text-align:center;font-size:11px;letter-spacing:2px;color:#9fefff;padding:12px 8px;min-height:24px}
+.sync-list summary::-webkit-details-marker{display:none}
+.sync-list summary:focus-visible{outline:2px solid #ffe000;outline-offset:2px}
+.sync-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 0 4px}
+.sync-items a{color:#cfeaff;text-decoration:none;font-size:11px;letter-spacing:1.5px;padding:8px 12px;border:1px solid rgba(0,255,255,.22);background:rgba(6,10,22,.8)}
+.sync-items a:hover,.sync-items a:focus-visible{color:#fff;border-color:rgba(0,255,255,.7)}
+#classic-foot{position:relative;z-index:10;text-align:center;padding:22px 12px 34px;font-family:var(--font-d);font-size:11px;letter-spacing:2px;color:#a9bdd3;white-space:nowrap}
+</style>
 </head>
 <body>
 
@@ -340,6 +355,7 @@ body{cursor:none!important;}*{cursor:none!important;}
 <!-- TOP BAR -->
 <div id="topbar">
   <div id="topbar-left">
+    <a id="classic-back" href="https://avidaa1.github.io/" aria-label="Back to home"><span class="cb-a" aria-hidden="true">&larr;</span><span class="cb-t">BACK TO HOME</span></a>
     <div id="mission-timer">T+ 00:00:00</div>
   </div>
   <div id="topbar-right">
@@ -379,6 +395,8 @@ body{cursor:none!important;}*{cursor:none!important;}
   <div class="stat-item"><div class="stat-n" id="s-sync">&#8212;</div><div class="stat-l">LAST SYNC</div></div>
 </div>
 
+<!--classic-sync:list--><!--/classic-sync:list-->
+
 <!-- LIVE REPOS -->
 <div id="repo-links">
   <canvas id="neural-canvas"></canvas>
@@ -387,6 +405,8 @@ body{cursor:none!important;}*{cursor:none!important;}
 </div>
 
 
+
+<!--classic-sync:foot--><!--/classic-sync:foot-->
 
 <!-- CHATBOT -->
 <div id="chatbot">
@@ -1378,6 +1398,7 @@ function saveCache(data){
 }
 
 async function syncAll(){
+  { const st=document.getElementById('s-sync'); if(st&&st.dataset.static)return; } // daily static sync is the source: no outside call
   // serve from cache if fresh
   const cached=loadCache();
   if(cached){renderCards(cached);return;}

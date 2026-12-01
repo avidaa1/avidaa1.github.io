@@ -326,6 +326,7 @@ body.panel-side #av-ask-btn,body.listmode #av-ask-btn{visibility:hidden}
   <nav class="tools" aria-label="Tools">
     <button class="pill" id="btn-search" type="button" aria-haspopup="dialog" title="Jump to any page (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="currentColor" stroke-width="2.800"/><path d="M15.500 15.500L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span class="lbl">Search</span><kbd>Ctrl K</kbd></button>
     <button class="pill" id="btn-view" type="button" aria-pressed="false" title="Switch between star map and sector cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.500" y="3.500" width="7" height="7" rx="2" fill="currentColor"/><rect x="3.500" y="13.500" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.500" y="13.500" width="7" height="7" rx="2" fill="currentColor"/></svg><span class="lbl" id="view-lbl">Cards</span></button>
+    <a class="pill" id="btn-classic" href="classic/" aria-label="Classic page" title="Visit the original AVIDAA root page (Classic)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Classic</span></a>
     <button class="pill" id="btn-dl" type="button" title="Download this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.500 10.500L12 16l5.500-5.500M4 20h16" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Download</span></button>
   </nav>
 </header>
@@ -1513,7 +1514,7 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
 addEventListener('resize',sched);})();</script><script id="av-shell-20261124">/* AVIDAA shell: shared header (or floating pill) + footer with the "Last updated" stamp. No outside calls, no tracking.
    Template tokens are replaced when a page is built: AVIDAA Constellation --av-knowledge Knowledge 2026-11-25 03:53 */
 (function(){
-  var NAME='AVIDAA Constellation',SECTOR='--av-knowledge',STAMP='2026-12-01 02:13',HOME='https://avidaa1.github.io/';
+  var NAME='AVIDAA Constellation',SECTOR='--av-knowledge',STAMP='2026-12-01 02:20',HOME='https://avidaa1.github.io/';
   var ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function build(){
     if(!document.body||document.querySelector('.av-footer'))return;
@@ -3140,6 +3141,24 @@ body.explore #av-ask-btn{visibility:hidden}
     setTimeScale: function (v) { ts = v; }, flyTo: flyTo, focusId: function () { return focus; }, select: function () { actSelect(); }, hop: hopDir, cycle: cycle, nodesInfo: function () { return nodes.map(function (n) { return { id: n.id, x: n.w3.x, y: n.w3.y, z: n.w3.z, r: n.w3.r, sx: n.w3.sx, sy: n.w3.sy, sz: n.w3.sz }; }); },
     forceQuality: function (q) { quality = q; needRs = true; }, noFallback: function (v) { noFallback = !!v; }, fallback: fallback, teleport: function (x, y, z) { av.x = x; av.y = y; av.z = z; av.vx = av.vy = av.vz = 0; camUpdate(0, true); dirty = true; }, vp: function () { return { x0: vp.x0, y0: vp.y0, x1: vp.x1, y1: vp.y1 }; }, cursor: function () { return { x: cur.x, y: cur.y, focus: fl2 && fl2.id }; }
   };
+})();
+</script>
+<style id="classic-link-style-20261201">
+.pill#btn-classic{text-decoration:none}
+body.nb-on .pill#btn-classic{color:var(--fg)}
+#qclassic{text-decoration:none;flex:none}
+#qclassic b{font-weight:400;opacity:.8}
+</style>
+<script id="classic-link-20261201">/* Classic link in the dock: the last item of the chips row (it scrolls with the chips on a phone). Local only. */
+(function(){
+  var box=document.getElementById('qchips');if(!box)return;
+  function put(){
+    var a=document.getElementById('qclassic');
+    if(!a){a=document.createElement('a');a.id='qclassic';a.className='qchip qlink';a.href='classic/';a.title='Visit the original AVIDAA root page';a.style.setProperty('--qc','#9ED0FF');a.innerHTML='<i></i>Classic <b aria-hidden="true">&#8599;</b>';}
+    if(a.parentNode!==box||box.lastElementChild!==a)box.appendChild(a);
+  }
+  put();
+  if(window.MutationObserver){try{new MutationObserver(function(){if(!box.lastElementChild||box.lastElementChild.id!=='qclassic')put();}).observe(box,{childList:true});}catch(e){}}
 })();
 </script>
 </body>
